@@ -197,6 +197,7 @@ def build_ingredients(
                 step_ns=sorted({n for n, _ in cands}),
                 notes=notes,
                 per_step=per_step if len(cands) > 1 else {},
+                scales=bool(info.get("scales", True)),
             )
         )
     impact = {n: float(lexicon.ingredient_info(n)["impact"]) for n in grouped}

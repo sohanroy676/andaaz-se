@@ -1,0 +1,33 @@
+import { createContext, useContext } from 'react'
+
+export type Lang = 'en' | 'hi'
+
+const STRINGS = {
+  ingredients: { en: 'Ingredients', hi: 'सामग्री' },
+  steps: { en: 'Steps', hi: 'विधि' },
+  beforeYouStart: { en: 'Before you start', hi: 'शुरू करने से पहले' },
+  lookFor: { en: 'Look for', hi: 'ध्यान दें' },
+  servings: { en: 'Servings', hi: 'कितने लोग' },
+  meanwhile: { en: 'Meanwhile', hi: 'साथ-साथ' },
+  timeUnknown: { en: 'Time unknown, go by look', hi: 'समय पता नहीं, देखकर पहचानें' },
+  minutes: { en: 'min', hi: 'मिनट' },
+  start: { en: 'Start', hi: 'शुरू' },
+  done: { en: 'Done', hi: 'तैयार' },
+  askDadi: { en: 'Ask Dadi', hi: 'दादी से पूछें' },
+  cookMode: { en: 'Cook mode', hi: 'पकाना शुरू करें' },
+  safety: { en: 'Safety', hi: 'सावधानी' },
+  heat: { en: 'Heat', hi: 'आंच' },
+  scaleWarning: {
+    en: 'Times and spices do not scale in a straight line. Add spices slowly and taste.',
+    hi: 'समय और मसाले सीधे दुगने नहीं होते। मसाले धीरे-धीरे डालें और चखें।',
+  },
+} as const
+
+export type Key = keyof typeof STRINGS
+
+export const LangContext = createContext<Lang>('en')
+
+export function useT(): (key: Key) => string {
+  const lang = useContext(LangContext)
+  return (key) => STRINGS[key][lang]
+}

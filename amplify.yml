@@ -1,0 +1,20 @@
+# AWS Amplify Hosting build spec (monorepo: the web app lives in frontend/).
+# Set VITE_API_BASE in the Amplify console to the backend URL (local tunnel or Lambda Function URL).
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*

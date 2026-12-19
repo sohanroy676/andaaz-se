@@ -232,6 +232,7 @@ class Ingredient(BaseModel):
     step_ns: list[int] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
     per_step: dict[int, Quantity] = Field(default_factory=dict)
+    scales: bool = Field(True, description="False for spices and salt: do not scale linearly")
 
 
 class RecipeStep(BaseModel):
