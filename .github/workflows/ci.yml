@@ -74,7 +74,7 @@ jobs:
         run: |
           if [ -f frontend/package.json ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "No frontend/package.json yet; skipping."; fi
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         if: steps.detect.outputs.on == 'true'
         with:
           node-version: 22
