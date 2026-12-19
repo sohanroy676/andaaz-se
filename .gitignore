@@ -1,0 +1,45 @@
+# Secrets: never commit these
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# AWS SAM build output
+.aws-sam/
+
+# Job workspace and logs
+var/
+*.log
+
+# Media and user data: real people appear in these. Share test videos out of band, never in git.
+samples/*
+!samples/README.md
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.m4a
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Claude Code local overrides
+.claude/settings.local.json
+CLAUDE.local.md

@@ -1,0 +1,99 @@
+# CI: runs on every push and PR to main. Python and frontend jobs skip themselves until
+# backend/pyproject.toml or frontend/package.json exists, so CI stays green on the scaffold
+# and starts enforcing as soon as code lands. The secret scan always runs (the repo is public).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Detect backend
+        id: detect
+        working-directory: .
+        run: |
+          if [ -f backend/pyproject.toml ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "No backend/pyproject.toml yet; skipping."; fi
+
+      - uses: astral-sh/setup-uv@v7
+        if: steps.detect.outputs.on == 'true'
+        with:
+          enable-cache: true
+
+      - name: Install ffmpeg
+        if: steps.detect.outputs.on == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        if: steps.detect.outputs.on == 'true'
+        run: uv sync --frozen
+
+      - name: Lint
+        if: steps.detect.outputs.on == 'true'
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Type check
+        if: steps.detect.outputs.on == 'true'
+        run: uv run mypy andaaz
+
+      - name: Tests
+        if: steps.detect.outputs.on == 'true'
+        run: uv run pytest --durations=10
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Detect frontend
+        id: detect
+        working-directory: .
+        run: |
+          if [ -f frontend/package.json ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "No frontend/package.json yet; skipping."; fi
+
+      - uses: actions/setup-node@v6
+        if: steps.detect.outputs.on == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install, lint, build
+        if: steps.detect.outputs.on == 'true'
+        run: npm ci && npm run lint && npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
