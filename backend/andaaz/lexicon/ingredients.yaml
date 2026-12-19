@@ -1,0 +1,154 @@
+# Ingredients the pipeline recognises without a model. `impact` ranks Ask Dadi questions
+# (sugar and ghee before garnish). `scales` false means the serving scaler warns
+# (spices and salt do not scale linearly).
+
+ghee:
+  hi: घी
+  aliases: [ghee, ghi, desi ghee, घी, clarified butter]
+  category: fat
+  impact: 0.9
+  scales: true
+oil:
+  hi: तेल
+  aliases: [oil, tel, तेल]
+  category: fat
+  impact: 0.7
+  scales: true
+butter:
+  hi: मक्खन
+  aliases: [butter, makhan, makkhan, मक्खन]
+  category: fat
+  impact: 0.7
+  scales: true
+milk:
+  hi: दूध
+  aliases: [milk, doodh, dudh, दूध]
+  category: liquid
+  impact: 0.8
+  scales: true
+water:
+  hi: पानी
+  aliases: [water, paani, pani, पानी]
+  category: liquid
+  impact: 0.5
+  scales: true
+sugar:
+  hi: चीनी
+  aliases: [sugar, cheeni, chini, shakkar, चीनी, शक्कर]
+  category: sweetener
+  impact: 1.0
+  scales: true
+jaggery:
+  hi: गुड़
+  aliases: [jaggery, gud, gur, गुड़]
+  category: sweetener
+  impact: 1.0
+  scales: true
+carrot:
+  hi: गाजर
+  aliases: [carrot, carrots, gajar, गाजर]
+  category: vegetable
+  impact: 0.6
+  scales: true
+khoya:
+  hi: खोया
+  aliases: [khoya, mawa, khoa, खोया, मावा]
+  category: dairy
+  impact: 0.8
+  scales: true
+cardamom:
+  hi: इलायची
+  aliases: [cardamom, elaichi, ilaichi, इलायची]
+  category: spice
+  impact: 0.4
+  scales: false
+saffron:
+  hi: केसर
+  aliases: [saffron, kesar, केसर]
+  category: spice
+  impact: 0.3
+  scales: false
+salt:
+  hi: नमक
+  aliases: [salt, namak, नमक]
+  category: salt
+  impact: 0.9
+  scales: false
+turmeric:
+  hi: हल्दी
+  aliases: [turmeric, haldi, हल्दी]
+  category: spice
+  impact: 0.5
+  scales: false
+chilli powder:
+  hi: लाल मिर्च
+  aliases: [chilli powder, lal mirch, red chilli, लाल मिर्च]
+  category: spice
+  impact: 0.7
+  scales: false
+cumin:
+  hi: जीरा
+  aliases: [cumin, jeera, zeera, जीरा]
+  category: spice
+  impact: 0.4
+  scales: false
+garam masala:
+  hi: गरम मसाला
+  aliases: [garam masala, masala, गरम मसाला, मसाला]
+  category: spice
+  impact: 0.5
+  scales: false
+cashews:
+  hi: काजू
+  aliases: [cashew, cashews, kaju, काजू]
+  category: nut
+  impact: 0.2
+  scales: true
+almonds:
+  hi: बादाम
+  aliases: [almond, almonds, badam, बादाम]
+  category: nut
+  impact: 0.2
+  scales: true
+raisins:
+  hi: किशमिश
+  aliases: [raisin, raisins, kishmish, किशमिश]
+  category: nut
+  impact: 0.2
+  scales: true
+pistachios:
+  hi: पिस्ता
+  aliases: [pistachio, pistachios, pista, पिस्ता]
+  category: nut
+  impact: 0.1
+  scales: true
+besan:
+  hi: बेसन
+  aliases: [besan, gram flour, बेसन]
+  category: flour
+  impact: 0.8
+  scales: true
+atta:
+  hi: आटा
+  aliases: [atta, wheat flour, aata, आटा]
+  category: flour
+  impact: 0.8
+  scales: true
+sooji:
+  hi: सूजी
+  aliases: [sooji, suji, semolina, rava, सूजी]
+  category: flour
+  impact: 0.8
+  scales: true
+peanuts:
+  hi: मूंगफली
+  aliases: [peanut, peanuts, moongfali, mungfali, मूंगफली]
+  category: nut
+  impact: 0.5
+  scales: true
+sesame:
+  hi: तिल
+  aliases: [sesame, til, तिल]
+  category: nut
+  impact: 0.5
+  scales: true

@@ -1,0 +1,109 @@
+# Household measures used by home cooks, as honest ranges.
+# Roman and Devanagari spellings are both listed. Ranges are deliberately wide:
+# they are the fallback when nothing better (Dadi's answer, a clear frame, a stated amount) exists.
+# Sources: common Indian kitchen conventions; a "chammach" is a dinner spoon (10-15 ml),
+# a "bada chammach" a tablespoon (15 ml), a "chhota chammach" a teaspoon (5 ml).
+
+numbers:
+  ek: 1
+  एक: 1
+  one: 1
+  do: 2
+  दो: 2
+  two: 2
+  teen: 3
+  तीन: 3
+  three: 3
+  char: 4
+  chaar: 4
+  चार: 4
+  four: 4
+  paanch: 5
+  panch: 5
+  पांच: 5
+  पाँच: 5
+  five: 5
+  chhe: 6
+  chah: 6
+  छह: 6
+  six: 6
+  das: 10
+  दस: 10
+  ten: 10
+  aadha: 0.5
+  aadhi: 0.5
+  आधा: 0.5
+  आधी: 0.5
+  half: 0.5
+  sawa: 1.25
+  सवा: 1.25
+  dedh: 1.5
+  डेढ़: 1.5
+  dhai: 2.5
+  ढाई: 2.5
+  paav: 0.25
+  pav: 0.25
+  पाव: 0.25
+
+# Explicit units: one unit as a range in a base unit.
+units:
+  bada chammach: {min: 15, max: 15, unit: ml, aliases: [tablespoon, tbsp, बड़ा चम्मच]}
+  chhota chammach: {min: 5, max: 5, unit: ml, aliases: [teaspoon, tsp, छोटा चम्मच]}
+  chammach: {min: 10, max: 15, unit: ml, aliases: [chamach, chamcha, spoon, चम्मच, चमच]}
+  karchhi: {min: 40, max: 60, unit: ml, aliases: [ladle, kadchi, करछी]}
+  katori: {min: 150, max: 200, unit: ml, aliases: [bowl, कटोरी], user_scaled: true}
+  glass: {min: 200, max: 250, unit: ml, aliases: [gilas, गिलास]}
+  cup: {min: 200, max: 250, unit: ml, aliases: [कप]}
+  chutki: {min: 1, max: 2, unit: pinch, aliases: [pinch, चुटकी]}
+  mutthi: {min: 20, max: 35, unit: g, aliases: [handful, muthi, मुट्ठी]}
+  kilo: {min: 1000, max: 1000, unit: g, aliases: [kg, kilogram, किलो]}
+  gram: {min: 1, max: 1, unit: g, aliases: [grams, gm, g, ग्राम]}
+  litre: {min: 1000, max: 1000, unit: ml, aliases: [liter, litre, ltr, लीटर]}
+  ml: {min: 1, max: 1, unit: ml, aliases: []}
+  piece: {min: 1, max: 1, unit: piece, aliases: [pieces, nag, दाना, dana]}
+
+# Vague phrases: range by ingredient category. "deictic" phrases ("itna", "aise") point at
+# something visible, so without a frame they get a wide range and low confidence.
+vague:
+  thoda sa:
+    aliases: [thoda, thodi si, thodi, thoda sa, थोड़ा, थोड़ा सा, थोड़ी, a little, little bit]
+    deictic: false
+    confidence: 0.45
+  zyada:
+    aliases: [jyada, achha khasa, अच्छा खासा, ज़्यादा, a lot, plenty]
+    deictic: false
+    confidence: 0.35
+    scale: 2.0
+  itna:
+    aliases: [itna, itni, itne, bas itna, इतना, इतनी, this much, aise, ऐसे, aisa, ese]
+    deictic: true
+    confidence: 0.3
+  swaad anusaar:
+    aliases: [swad anusar, swaad anusar, according to taste, to taste, स्वाद अनुसार, andaaz se, अंदाज़ से]
+    deictic: false
+    confidence: 0.4
+
+# "Thoda sa" for each ingredient category. Wider "zyada" ranges are this times `scale`.
+category_ranges:
+  fat: {min: 15, max: 45, unit: ml}
+  liquid: {min: 100, max: 250, unit: ml}
+  spice: {min: 0.25, max: 1, unit: tsp}
+  salt: {min: 0.25, max: 0.75, unit: tsp}
+  sweetener: {min: 50, max: 150, unit: g}
+  nut: {min: 10, max: 30, unit: g}
+  flour: {min: 50, max: 150, unit: g}
+  vegetable: {min: 100, max: 300, unit: g}
+  dairy: {min: 100, max: 250, unit: g}
+  other: {min: 1, max: 3, unit: tbsp}
+
+# For comparing amounts across units (disagreement checks and sums).
+to_base:
+  ml: {base: ml, factor: 1}
+  l: {base: ml, factor: 1000}
+  tsp: {base: ml, factor: 5}
+  tbsp: {base: ml, factor: 15}
+  cup: {base: ml, factor: 240}
+  g: {base: g, factor: 1}
+  kg: {base: g, factor: 1000}
+  pinch: {base: pinch, factor: 1}
+  piece: {base: piece, factor: 1}

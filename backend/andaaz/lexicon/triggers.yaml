@@ -1,0 +1,98 @@
+# Regex triggers for the deterministic labeller (the fallback and cross-check for the LLM).
+# Patterns are matched case-insensitively against the utterance text, on word boundaries.
+# Hindi arrives in Devanagari and English in Roman script, so each cue lists both.
+
+# A clause ending in one of these is unfinished: merge it with the next utterance.
+unfinished: [jab tak, tab tak, jaise hi, jaise, aur, ki, na, phir, then, and, until, till, जब तक, तब तक, जैसे ही, और, फिर, कि]
+
+until: [jab tak, tab tak, jaise hi, until, till, जब तक, तब तक, जैसे ही]
+# Words stripped from the end of an UNTIL clause to get the target state.
+until_tail: [na, nahi, ho, jaye, jaaye, jaae, jae, jata, jaata, hai, tak, do, dena, lena, ho jaye, aa jaye, aa jaaye, न, ना, हो, जाए, जाये, जाता, है, तक, दो, आ, जाए]
+
+quantity: [thoda sa, thoda, thodi si, thodi, itna, itni, itne, aise, bas itna, chutki, mutthi, chammach, chamach, katori, glass, cup, karchhi, tbsp, tsp, spoon, 'grams?', gm, kilo, kg, ml, litre, aadha, aadhi, half, swaad anusaar, swad anusar, to taste, थोड़ा, थोड़ी, इतना, इतनी, ऐसे, चुटकी, मुट्ठी, चम्मच, कटोरी, ग्राम, किलो, आधा, स्वाद अनुसार]
+
+action: [daalo, daal do, daal dijiye, daliye, daal, dalo, add, mix, milao, mila do, milaiye, chalao, chalate raho, chalate rehna, stir, bhuno, bhoon lo, roast, pakao, pakne do, cook, ubaalo, ubaal, boil, kaddukas, grate, rakho, rakh do, dhak do, cover, nikalo, nikal lo, garam karo, heat, kaato, chop, pour, डालो, डाल, मिलाओ, मिला, चलाओ, चलाते, भूनो, पकाओ, उबालो, कद्दूकस, रखो, ढक, निकालो, गरम करो]
+
+duration: ['\d+\s*(?:minute|minutes|min|minat|मिनट)', '(?:ek|do|teen|char|paanch|das|पांच|दस|दो)\s*(?:minute|minat|मिनट)', 'ghanta', 'घंटा']
+
+sensory: [khushboo, khushbu, smell, sugandh, aawaz, awaaz, sound, chatak, crackle, sizzle, खुशबू, सुगंध, आवाज़, आवाज]
+
+confirm: [ho gaya, ho gayi, ho gaye, bas ho gaya, dekho ab, ab dekho, ready hai, ready, theek hai ab, done, हो गया, हो गई, देखो अब, बस हो गया]
+
+question: [kitna, kitni, kitne, kab tak, kaise, kya, kyun, how much, how long, when, कितना, कितनी, कब तक, कैसे, क्या]
+
+tip: [dhyan rakhna, dhyaan, hamesha, kabhi mat, mat karna, warna, nahi to, tip, yaad rakhna, ध्यान, हमेशा, वरना, नहीं तो]
+
+# Method gestures ("aise chalao" = stir like this) are techniques, not amounts.
+technique: [aise chalao, aise chalana, aise milao, aise karo, like this, ऐसे चलाओ, ऐसे मिलाओ]
+
+# The cook already prepared this off camera ("kaddukas ki hui gajar").
+prepared:
+  kaddukas ki hui: grated
+  kaddukas kiya hua: grated
+  grated: grated
+  kati hui: chopped
+  kata hua: chopped
+  chopped: chopped
+  bhigoya hua: soaked
+  bhigoye: soaked
+  soaked: soaked
+  bhuna hua: roasted
+  roasted: roasted
+  ready kiya hua: ready
+  tayyar: ready
+  कद्दूकस की हुई: grated
+  कटी हुई: chopped
+  भिगोए: soaked
+
+vessels:
+  kadhai: [kadhai, kadai, karahi, wok, कढ़ाई, कड़ाही]
+  pan: [pan, tawa, तवा]
+  cooker: [cooker, pressure cooker, कुकर]
+  patila: [patila, bhagona, pateela, pot, पतीला, भगोना]
+  bowl: [bowl, katora, कटोरा]
+
+verbs_en:
+  daal: Add
+  dalo: Add
+  daalo: Add
+  add: Add
+  mila: Mix in
+  milao: Mix in
+  mix: Mix in
+  chala: Stir
+  chalao: Stir
+  stir: Stir
+  bhun: Roast
+  bhuno: Roast
+  roast: Roast
+  paka: Cook
+  pakao: Cook
+  cook: Cook
+  ubaal: Boil
+  ubaalo: Boil
+  boil: Boil
+  kaddukas: Grate
+  grate: Grate
+  garam: Heat
+  heat: Heat
+  dhak: Cover
+  cover: Cover
+  nikal: Take out
+  nikalo: Take out
+  rakh: Keep aside
+  डाल: Add
+  डालो: Add
+  मिला: Mix in
+  मिलाओ: Mix in
+  चला: Stir
+  चलाओ: Stir
+  भूनो: Roast
+  पकाओ: Cook
+  उबालो: Boil
+  गरम: Heat
+
+heat:
+  low: [dheemi aanch, dhimi aanch, dheemi, slow flame, low flame, low heat, sim, धीमी आंच, धीमी]
+  medium: [medium aanch, medium flame, medium heat, madhyam, मध्यम]
+  high: [tez aanch, tez, high flame, high heat, full flame, तेज़ आंच, तेज]

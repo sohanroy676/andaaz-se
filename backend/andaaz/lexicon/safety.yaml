@@ -1,0 +1,16 @@
+# Safety notes added by the validator when the recipe matches a trigger.
+hot_fat:
+  triggers: [ghee, oil, butter, tadka, tel, घी, तेल]
+  note: "Hot ghee or oil splatters. Keep the flame medium, add wet ingredients slowly and keep children away."
+pressure_cooker:
+  triggers: [cooker, pressure cooker, seeti, whistle, सीटी, कुकर]
+  note: "Let a pressure cooker release its pressure fully before opening the lid."
+milk_boil:
+  triggers: [milk, doodh, दूध, ubaal, boil]
+  note: "Milk boils over fast. Stay near the pan and stir, or keep a spoon across the pot."
+raw_egg_meat:
+  triggers: [egg, anda, chicken, mutton, meat, fish, अंडा, मुर्गा, मछली]
+  note: "Cook eggs and meat through, and wash hands and boards that touched them raw."
+sugar_syrup:
+  triggers: [chashni, syrup, चाशनी, caramel]
+  note: "Sugar syrup is far hotter than boiling water. Do not taste it from the spoon."
