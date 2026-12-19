@@ -1,0 +1,8 @@
+# Fill in after checking the recipe with the cook. Keys are ingredient names and step numbers.
+quantities:
+  ghee: confirmed
+  sugar: wrong
+  milk: unsure
+done_frames:
+  2: correct
+  5: wrong

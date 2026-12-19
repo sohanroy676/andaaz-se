@@ -4,7 +4,7 @@ The hackathon requires listing the AI coding tools used. Keep this current; team
 
 | Tool | Used for |
 | --- | --- |
-| Claude Code (Anthropic) | Research, design, repo scaffolding, code and review |
-| ChatGPT / Codex (OpenAI) | Teammates' coding help (confirm before submission) |
+| Claude Code (Anthropic, Claude Opus) | Research, design, repo scaffolding, backend pipeline, web app, tests and review |
+| ChatGPT / Codex (OpenAI) | Teammates' coding help |
 
-Runtime models used by the product itself (Gemini Flash, Amazon Nova, Amazon Transcribe) are listed in `docs/design.md`.
+Runtime models used by the product itself: Google Gemini Flash (vision and wording, default), Amazon Nova 2 Lite on Bedrock (fallback and Private mode) and Amazon Transcribe (speech). See `docs/design.md`.

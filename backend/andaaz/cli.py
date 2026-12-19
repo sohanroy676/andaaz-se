@@ -139,6 +139,44 @@ def cmd_answer(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_baseline(args: argparse.Namespace, settings: Settings) -> int:
+    from andaaz import evaluation
+    from andaaz.models import get_model
+    from andaaz.schemas import Stage, Transcript
+
+    pipeline = _pipeline(settings)
+    recipe = pipeline.store.get_recipe(args.recipe_id)
+    tx = pipeline._load(args.recipe_id, Stage.TRANSCRIBE, Transcript)
+    if recipe is None or tx is None:
+        print("No such recipe or transcript", file=sys.stderr)
+        return 2
+    video = pipeline.workdir(args.recipe_id) / "video.mp4"
+    base = evaluation.run_baseline(tx, get_model(settings, private_mode=recipe.private_mode), video)
+    report = evaluation.compare(recipe, base)
+    _write(args.out, f"baseline-{recipe.id}.md", report)
+    return 0
+
+
+def cmd_score(args: argparse.Namespace, settings: Settings) -> int:
+    from andaaz import evaluation
+
+    recipe = _pipeline(settings).store.get_recipe(args.recipe_id)
+    if recipe is None:
+        print("No such recipe", file=sys.stderr)
+        return 2
+    report = evaluation.score_report(recipe, evaluation.load_labels(Path(args.labels)))
+    _write(args.out, f"score-{recipe.id}.md", report)
+    return 0
+
+
+def _write(out: str, name: str, text: str) -> None:
+    print(text)
+    path = Path(out) / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", "utf-8")
+    print(f"\nWrote {path}")
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(prog="andaaz")
@@ -166,9 +204,24 @@ def main(argv: list[str] | None = None) -> int:
     ans.add_argument("choice", choices=["less", "right", "more", "dont_know", "value"])
     ans.add_argument("--text")
 
+    bl = sub.add_parser("baseline", help="One-shot LLM baseline vs Andaaz Se for a recipe")
+    bl.add_argument("recipe_id")
+    bl.add_argument("--out", default="../eval/results")
+
+    sc = sub.add_parser("score", help="Mini-eval numbers from a labels file")
+    sc.add_argument("recipe_id")
+    sc.add_argument("--labels", required=True)
+    sc.add_argument("--out", default="../eval/results")
+
     args = parser.parse_args(argv)
     settings = get_settings()
-    handlers = {"run": cmd_run, "demo": cmd_demo, "answer": cmd_answer}
+    handlers = {
+        "run": cmd_run,
+        "demo": cmd_demo,
+        "answer": cmd_answer,
+        "baseline": cmd_baseline,
+        "score": cmd_score,
+    }
     return handlers[args.cmd](args, settings)
 
 

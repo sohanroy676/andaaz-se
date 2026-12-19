@@ -2,7 +2,7 @@
 
 **Dadi ka andaaz, ab har kisi ke liye.** Upload a phone video of someone cooking while they talk (Hindi, English or both) and get a recipe a first-timer can follow. Vague phrases like "thoda sa ghee" or "jab tak rang badal jaaye" are matched to the exact moment in the video that shows them, so the recipe says how much and what it should look like.
 
-Built for the WeMakeDevs AWS Winter hackathon (idea: "Andaaz Se"). Status: scaffold, no application code yet; see [ROADMAP.md](ROADMAP.md).
+Built for the WeMakeDevs AWS Winter hackathon (idea: "Andaaz Se"). Status: feature complete (v1.0.0 candidate); see [ROADMAP.md](ROADMAP.md) and [WRITEUP.md](WRITEUP.md).
 
 ## What it does
 - **Honest amounts.** "Thoda sa" becomes a range (for example 30 to 45 ml) with the cook's own words, a frame from the video and a badge: said, seen or inferred. No fake precision.
@@ -25,13 +25,27 @@ Why the evidence step matters: the frame to look at is not the one at the spoken
 Python 3.12 + FastAPI + Strands Agents on the backend; React + Vite + TypeScript on the frontend. AWS: S3, Transcribe, DynamoDB, Amplify, Bedrock (Nova). Gemini Flash free tier for vision by default. ffmpeg for media. Everything runs on free tiers and AWS credits.
 
 ## Quick start
-Not runnable yet. These commands arrive with milestone 0.1.0:
+Needs Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 22 and ffmpeg. No keys needed for the offline demo.
+
 ```bash
-cp .env.example .env             # fill in keys; never commit .env
-cd backend && uv sync && uv run uvicorn andaaz.api:app --reload
-cd frontend && npm ci && npm run dev
+# Backend (offline by default: local storage, fixture transcript, no model)
+cd backend && uv sync
+uv run python -m andaaz.cli demo          # synthetic demo video through the whole pipeline
+uv run uvicorn andaaz.api:app --reload    # API on :8000 (also serves frontend/dist if built)
+
+# Frontend
+cd frontend && npm ci && npm run dev      # http://localhost:5173, then "Try the demo video"
 ```
-You need ffmpeg installed, an AWS account (us-east-1) with credentials configured, and a Gemini API key.
+
+Real runs: copy `.env.example` to `.env` and switch integrations on (`STORAGE=s3`, `DB=dynamodb`, `TRANSCRIBE=aws`, `MODEL=gemini` or `nova`). Step by step, including the CloudFormation stack for the bucket, tables and the $5 budget alert: [docs/aws-setup.md](docs/aws-setup.md).
+
+Process your own video from the command line:
+```bash
+uv run python -m andaaz.cli run ../samples/halwa.mp4 --dish "Gajar ka halwa" --cook Dadi --servings 4
+uv run python -m andaaz.cli answer <recipe_id> qty-ghee right
+```
+
+Tests: `cd backend && uv run pytest` (about 2 minutes, never calls a real service) and `cd frontend && npm test`.
 
 ## Repo map
 | Path | What |

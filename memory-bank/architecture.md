@@ -9,6 +9,8 @@ andaaz-se/
     pyproject.toml
     andaaz/
       api.py  models.py  schemas.py  settings.py   # FastAPI app; model routing (Strands); Pydantic Recipe schema
+      storage.py  db.py                             # local or S3 blobs; local JSON or DynamoDB records
+      cli.py  evaluation.py  demo/                  # CLI (run, demo, answer, baseline, score); mini-eval; synthetic demo
       pipeline/
         ingest.py       # ffmpeg: 720p constant-fps video, denoised 16 kHz audio, scene cuts, blur scores
         transcribe.py   # Amazon Transcribe batch job (en-IN + hi-IN), word timestamps
@@ -19,10 +21,12 @@ andaaz-se/
         agent.py        # Strands recipe agent, structured output
         validate.py     # schema and rule checks, questions, safety notes
         clips.py        # 4 s cue clips and before/done thumbnails
-      lexicon/          # units.yaml, triggers.yaml, vocab.txt (Devanagari and Roman)
+        revise.py       # Ask Dadi answers (deterministic)
+        runner.py       # runs stages, saves each output under work/{job}/, resumes
+      lexicon/          # units, ingredients, triggers, safety YAML + vocab.txt (Devanagari and Roman)
       prompts/          # utterances.md, vision_step.md, recipe.md
     tests/{unit,pipeline,fixtures}/
-    template.yaml       # AWS SAM, stretch goal only
+    template.yaml       # CloudFormation: private bucket, Jobs/Recipes tables, $5 budget
   frontend/             # Vite + React + TS + Tailwind; Amplify Hosting
   eval/                 # one-shot baseline vs ours; mini-eval numbers
   samples/              # local consented videos, gitignored

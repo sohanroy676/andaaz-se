@@ -1,27 +1,25 @@
 # Active Context
 
-<!-- Update at the end of every session. First thing to read when resuming. -->
-
 ## Current focus
-Repo scaffold (docs, agent config, CI) is done as of 2026-12-19 night. No application code yet. Next is the first ROADMAP milestone, 0.1.0 walking skeleton, due Sun 09:00 IST: upload, ingest, Transcribe, utterance labels, timeline, simple vision, recipe JSON, crude card.
+All code for 0.1.0 to 0.3.0 and the 1.0.0 docs is on `main` (2026-12-19 night). It runs fully offline (synthetic demo video, fixture transcript, no model). What remains needs the user's machine and accounts: real AWS and model runs, mini-eval numbers, Amplify deploy, the demo video and the submission.
 
 ## Decisions
-- Final design is `docs/design.md` (rev 3). The user approved the solution; do not reopen it without a reason found in testing.
-- Backend runs locally first (FastAPI) and calls AWS services in the cloud; a Lambda deploy is a stretch goal only if all green by Sun 15:00 (ADR 0001).
-- Evidence windows depend on cue type, not a fixed window around the word (ADR 0002).
-- Gemini Flash free tier is the default vision and reasoning model; Nova 2 Lite via Bedrock is the fallback and the only model in Private mode (ADR 0003). Nova has no audio understanding, so speech always goes through Transcribe.
-- Region us-east-1 for everything. Nova 2 Lite needs the cross-region profile ID `us.amazon.nova-2-lite-v1:0`.
-- Python package is `backend/andaaz/`, a small change from the sketch in `docs/design.md` section 7.
+- Final design is `docs/design.md` (rev 3). Do not reopen it without a reason found in testing.
+- Backend runs locally first (FastAPI); Lambda is a stretch only if all green by Sun 15:00 (ADR 0001).
+- Evidence windows by cue type (ADR 0002). Gemini default, Nova fallback and Private mode (ADR 0003).
+- Amounts are deterministic; the Strands agent only writes wording and step text with a number+unit is rejected (ADR 0004).
+- Every integration has an offline mode switched in `.env`: STORAGE, DB, TRANSCRIBE, MODEL (ADR 0005). RECORD_DIR + MODEL=replay give a safe demo.
+- Steps start at a cook's ACTION, or a QUANTITY said with an action verb; actions under 15 s apart share a step unless the step waits on an "until". Only recording cuts (strong scene change + audio jump) split steps, not every scene change (phone video has many).
+- An "until" closed by a cut ends 10 s after the cut (the done state shows right after it); the step gets "time unknown, go by look".
+- Ask Dadi answers: less = 60-100% of the low end, more = 100-150% of the high end; text answers are parsed with the units lexicon.
+- Licence MIT. Python package `backend/andaaz/`. Region us-east-1; Nova profile `us.amazon.nova-2-lite-v1:0`.
+- Branches feat/fix/chore/docs merged to main after tests (user said not to wait for review).
 
 ## Open questions
-- Does Transcribe accept `ShowSpeakerLabels` together with multi-language identification (en-IN + hi-IN)? AWS docs do not say. Test first; fallback is the LLM inferring who is speaking.
-- Gemini free-tier limits for video input are not published in a form we could read; check in AI Studio before relying on whole-video calls.
-- Team size and who owns frontend, backend and demo are not decided.
-- Repository licence not chosen. Third-party credits go in `CREDITS.md` once code exists.
-- Quality of Nova 2 Lite on Indian cooking video is untested.
-
-## Do tonight
-Verify student status on AWS Builder Center; create the AWS account and a $5 budget alert; test one Bedrock Nova call and one Transcribe job; get a Gemini API key; record two consented videos with the phone on a stand and the pan in frame.
+- Speaker labels with multi-language ID: code retries without them if rejected; confirm on the first real run.
+- Gemini free-tier video limits; Nova 2 Lite quality on Indian cooking video: untested.
+- Team size and roles not decided.
+- Real mini-eval numbers for WRITEUP.md.
 
 ## Next step
-Create `backend/` (uv project, `andaaz` package, FastAPI skeleton, settings, models layer) and `frontend/` (Vite scaffold, upload page with presigned PUT). See `ROADMAP.md`.
+User: follow `docs/aws-setup.md`, run two consented videos with `RECORD_DIR`, fill `eval/labels/`, run `cli baseline` and `cli score`, put numbers in WRITEUP.md, deploy Amplify, record the demo (show S3, Transcribe, DynamoDB, Bedrock Private mode).

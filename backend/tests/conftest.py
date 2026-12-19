@@ -3,6 +3,10 @@ from pathlib import Path
 import pytest
 
 from andaaz.demo import make_demo_video, write_demo_transcript
+from andaaz.settings import Settings
+
+# Tests must not read a developer's .env (real keys, MODEL=gemini): keep them hermetic.
+Settings.model_config["env_file"] = None
 
 
 @pytest.fixture(scope="session")
