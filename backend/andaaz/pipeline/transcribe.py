@@ -222,23 +222,15 @@ def transcribe_gemini(audio_path: Path, duration: float, settings: Settings) -> 
     return transcript
 
 
-def kitchen_words() -> str:
-    """The custom vocabulary, passed to Whisper as hints."""
-    folder = Path(__file__).resolve().parents[1] / "lexicon"
-    words: list[str] = []
-    for name in ("vocab-hi.txt", "vocab-en.txt"):
-        words += (folder / name).read_text("utf-8").split()
-    return " ".join(words)
-
-
 def transcribe_whisper(audio_path: Path, settings: Settings) -> Transcript:
     """Word times, but no speaker labels: the labeller infers who is speaking."""
     from andaaz.models import whisper_transcribe
 
     lang = _LANG[settings.whisper_language]
+    style = render("whisper_style").strip() if settings.whisper_language == "hi" else ""
     words = [
         Word(text=w.text, start=w.start, end=w.end, confidence=w.probability, lang=lang)
-        for w in whisper_transcribe(settings, audio_path, kitchen_words())
+        for w in whisper_transcribe(settings, audio_path, style)
     ]
     if not words:
         raise TranscribeError("Whisper heard no words; is the cook audible?")

@@ -173,10 +173,10 @@ def test_gemini_transcription_is_refused_in_private_mode(tmp_path: Path) -> None
 
 
 def test_whisper_words_keep_their_times(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    hints: list[str] = []
+    styles: list[str] = []
 
-    def fake(settings: Settings, audio: Path, hotwords: str) -> list[models.HeardWord]:
-        hints.append(hotwords)
+    def fake(settings: Settings, audio: Path, style: str) -> list[models.HeardWord]:
+        styles.append(style)
         return [models.HeardWord("ghee", 1.2, 1.5, 0.9)]
 
     monkeypatch.setattr(models, "whisper_transcribe", fake)
@@ -189,7 +189,7 @@ def test_whisper_words_keep_their_times(tmp_path: Path, monkeypatch: pytest.Monk
     )
     assert (result.words[0].start, result.words[0].end) == (1.2, 1.5)
     assert result.languages == ["hi-IN"] and not result.speaker_labels
-    assert "ghee" in hints[0] and "घी" in hints[0]
+    assert "।" in styles[0], "a punctuated Hindi example is what makes phrases split"
 
 
 def test_whisper_hearing_nothing_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

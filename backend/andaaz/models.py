@@ -299,7 +299,7 @@ def _add_nvidia_dlls() -> None:
                 os.environ["PATH"] = f"{folder}{os.pathsep}{os.environ.get('PATH', '')}"
 
 
-def whisper_transcribe(settings: Settings, audio: Path, hotwords: str) -> list[HeardWord]:
+def whisper_transcribe(settings: Settings, audio: Path, style: str) -> list[HeardWord]:
     """Speech to text with Whisper on this computer. Nothing is sent anywhere, so it is
     allowed in Private mode. The first run downloads the model."""
     _add_nvidia_dlls()
@@ -318,10 +318,11 @@ def whisper_transcribe(settings: Settings, audio: Path, hotwords: str) -> list[H
             segments, _ = model.transcribe(
                 str(audio),
                 language=settings.whisper_language,
-                hotwords=hotwords or None,
+                # A punctuated example makes Whisper punctuate; phrases are split on that.
+                initial_prompt=style or None,
                 word_timestamps=True,
                 vad_filter=True,
-                condition_on_previous_text=False,
+                condition_on_previous_text=True,  # keeps the punctuation going
             )
             # `segments` is lazy: missing GPU libraries only fail while it is read.
             return [
