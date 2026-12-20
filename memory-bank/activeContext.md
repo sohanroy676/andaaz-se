@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current focus
-All code for 0.1.0 to 0.3.0 and the 1.0.0 docs is on `main` (2026-12-19 night). It runs fully offline (synthetic demo video, fixture transcript, no model). What remains needs the user's machine and accounts: real AWS and model runs, mini-eval numbers, Amplify deploy, the demo video and the submission.
+2026-12-20 evening: the local build works end to end on a real video and is on `main` (CI green). Remaining: UI polish (teammate), demo video, submission before midnight IST (target 21:30).
 
 ## Decisions
 - Final design is `docs/design.md` (rev 3). Do not reopen it without a reason found in testing.
@@ -26,4 +26,8 @@ All code for 0.1.0 to 0.3.0 and the 1.0.0 docs is on `main` (2026-12-19 night). 
 - Real mini-eval numbers for WRITEUP.md.
 
 ## Next step
-User: follow `docs/SETUP_GUIDE.md` and `docs/DEMO_RUN_GUIDE.md`, run two consented videos with `RECORD_DIR`, fill `eval/labels/`, run `cli baseline` and `cli score`, put numbers in WRITEUP.md, deploy Amplify, record the demo (show S3, Transcribe, DynamoDB, Bedrock Private mode).
+1. UI polish in `frontend/src/` (home page, styling, phone layout). Keep the synced view (`components/SyncedVideo.tsx`, `sync.ts`), the Strands lines in the footer and recipe header, and the hidden Private mode. Run `npm run lint`, `npm test`, `npm run build`.
+2. Check on a real recipe that captions and steps match the video.
+3. Record the demo with `docs/DEMO_RUN_GUIDE.md` Run 3, add the link to `WRITEUP.md`, submit.
+
+Run it: `docs/NO_AWS_DEMO_GUIDE.md` (Whisper + Gemini free tier, no AWS account). Ignore the AWS setup steps unless adding cloud services. `.env.example` does not list the new settings (`TRANSCRIBE=whisper`, `NOVA_FALLBACK`, `GEMINI_MODEL=gemini-3.5-flash-lite`); the guide does. `uv sync` downloads about 1 GB of NVIDIA libraries on Windows, and the first transcription downloads a 3 GB model.
