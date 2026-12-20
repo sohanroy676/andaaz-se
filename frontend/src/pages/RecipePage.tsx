@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, mediaUrl, type Choice, type Phrase, type Question, type Recipe } from '../api'
+import { useEffect, useRef, useState } from 'react'
+import { api, type Choice, type Phrase, type Question, type Recipe } from '../api'
 import AskDadi from '../components/AskDadi'
 import CookMode from '../components/CookMode'
-import RecipeCard from '../components/RecipeCard'
-import SyncedVideo from '../components/SyncedVideo'
+import SlideshowRecipe from '../components/SlideshowRecipe'
 import { LangContext, useT, type Lang } from '../i18n'
 import { go } from '../router'
 
@@ -16,9 +15,6 @@ export default function RecipePage({ id, tab }: { id: string; tab: 'card' | 'ask
   const [cooking, setCooking] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
   const [phrases, setPhrases] = useState<Phrase[]>([])
-  const [active, setActive] = useState<number[]>([])
-  const [follow, setFollow] = useState(true)
-  const onActive = useCallback((ns: number[]) => setActive(ns), [])
 
   useEffect(() => {
     api
@@ -26,12 +22,6 @@ export default function RecipePage({ id, tab }: { id: string; tab: 'card' | 'ask
       .then(setPhrases)
       .catch(() => setPhrases([])) // captions are extra; the recipe still works without them
   }, [id])
-
-  useEffect(() => {
-    // Keep the current step in sight, but not before the video has been started or moved.
-    if (!follow || !active.length || !video.current?.currentTime) return
-    document.getElementById(`step-${active[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }, [active, follow])
 
   useEffect(() => {
     api
@@ -63,7 +53,8 @@ export default function RecipePage({ id, tab }: { id: string; tab: 'card' | 'ask
     const v = video.current
     if (!v) return
     v.currentTime = t
-    v.play().catch(() => undefined)
+    v.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+    v.play()?.catch(() => undefined)
   }
 
   async function remove() {
@@ -77,9 +68,9 @@ export default function RecipePage({ id, tab }: { id: string; tab: 'card' | 'ask
   return (
     <LangContext.Provider value={lang}>
       <div className="space-y-4">
-        <header className="space-y-2">
-          <h1 className="text-3xl font-bold text-haldi-900">{recipe.title}</h1>
-          <p className="text-sm text-stone-600">
+        <header>
+          <h1 className="text-3xl font-extrabold text-haldi-900">{recipe.title}</h1>
+          <p className="text-sm text-stone-500">
             {recipe.cook && <>by {recipe.cook} · </>}
             {recipe.private_mode
               ? '🔒 Private mode (Amazon Nova)'
@@ -88,71 +79,65 @@ export default function RecipePage({ id, tab }: { id: string; tab: 'card' | 'ask
                 : `Strands Agents (AWS open source) · ${recipe.model}`}
             {recipe.eval.total > 0 && ` · ${recipe.eval.confirmed}/${recipe.eval.total} amounts confirmed by the cook`}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button className="btn-ghost" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>
-              {lang === 'en' ? 'हिंदी' : 'English'}
-            </button>
-            <ServingsControl value={servings} onChange={setServings} />
-            <button className="btn-primary" onClick={() => setCooking(true)}>
-              🍳 <CookLabel />
-            </button>
-          </div>
         </header>
 
-        <div className={recipe.video_url ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-6' : ''}>
-          {recipe.video_url && (
-            <div className="sticky top-0 z-[5] bg-haldi-50 py-2 lg:top-4">
-              <SyncedVideo
-                videoRef={video}
-                src={mediaUrl(recipe.video_url) ?? ''}
-                phrases={phrases}
-                steps={recipe.steps}
-                lang={lang}
-                follow={follow}
-                onFollow={setFollow}
-                onActive={onActive}
-              />
-            </div>
-          )}
-          <div className="space-y-4">
-            <nav className="flex gap-2 border-b border-haldi-200">
-              <a href={`#/recipe/${id}`} className={`px-3 py-2 font-semibold ${tab === 'card' ? 'border-b-2 border-haldi-700' : 'text-stone-500'}`}>
+        {recipe.warnings.length > 0 && (
+          <ul className="space-y-1 text-sm text-amber-900">
+            {recipe.warnings.map((w) => (
+              <li key={w}>⚠ {w}</li>
+            ))}
+          </ul>
+        )}
+
+        <SlideshowRecipe
+          recipe={recipe}
+          phrases={phrases}
+          lang={lang}
+          servings={servings}
+          videoRef={video}
+          onJump={jump}
+          onCook={() => setCooking(true)}
+          keys={!cooking}
+          tabs={
+            <nav className="flex gap-1 rounded-full bg-white p-1 ring-1 ring-haldi-100">
+              <a href={`#/recipe/${id}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === 'card' ? 'bg-orange-600 text-white' : 'text-stone-500'}`}>
                 Recipe
               </a>
-              <a href={`#/recipe/${id}/ask`} className={`px-3 py-2 font-semibold ${tab === 'ask' ? 'border-b-2 border-haldi-700' : 'text-stone-500'}`}>
-                Ask Dadi {pending > 0 && <span className="rounded-full bg-haldi-700 px-2 text-xs text-white">{pending}</span>}
+              <a href={`#/recipe/${id}/ask`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === 'ask' ? 'bg-orange-600 text-white' : 'text-stone-500'}`}>
+                Ask Dadi{pending > 0 && ` (${pending})`}
               </a>
             </nav>
-
-            {recipe.warnings.length > 0 && (
-              <ul className="space-y-1 text-sm text-amber-900">
-                {recipe.warnings.map((w) => (
-                  <li key={w}>⚠ {w}</li>
-                ))}
-              </ul>
-            )}
-
-            {tab === 'ask' ? (
-              <>
-                <AskDadi questions={recipe.questions} lang={lang} busy={busy} onAnswer={answer} />
-                <a className="btn-primary w-full" href={`#/recipe/${id}`}>
-                  See the recipe →
-                </a>
-              </>
-            ) : (
-              <RecipeCard recipe={recipe} lang={lang} servings={servings} activeSteps={active} onJump={jump} />
-            )}
-
-            <footer className="flex flex-wrap gap-2 pt-4">
-              <a className="btn-ghost" href={share} target="_blank" rel="noreferrer">
-                Share on WhatsApp
-              </a>
-              <button className="btn-ghost text-red-700" onClick={remove}>
-                Delete recipe and video
+          }
+          actions={
+            <>
+              <button className="btn-ghost py-1.5 text-sm" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>
+                {lang === 'en' ? 'हिंदी' : 'English'}
               </button>
-            </footer>
-          </div>
-        </div>
+              <ServingsControl value={servings} onChange={setServings} />
+              <button className="btn-primary py-1.5 text-sm" onClick={() => setCooking(true)}>
+                🍳 <CookLabel />
+              </button>
+            </>
+          }
+        >
+          {tab === 'ask' ? (
+            <div className="space-y-4">
+              <AskDadi questions={recipe.questions} lang={lang} busy={busy} onAnswer={answer} />
+              <a className="btn-primary w-full" href={`#/recipe/${id}`}>
+                See the recipe →
+              </a>
+            </div>
+          ) : undefined}
+        </SlideshowRecipe>
+
+        <footer className="flex flex-wrap justify-end gap-3 text-sm text-stone-500">
+          <a className="underline" href={share} target="_blank" rel="noreferrer">
+            Share on WhatsApp
+          </a>
+          <button className="underline hover:text-red-700" onClick={remove}>
+            Delete recipe and video
+          </button>
+        </footer>
         {cooking && <CookMode recipe={recipe} lang={lang} onExit={() => setCooking(false)} />}
       </div>
     </LangContext.Provider>
