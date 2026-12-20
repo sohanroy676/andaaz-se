@@ -34,7 +34,7 @@ The key idea is the **Temporal Cue Resolver**: the frame to look at is not the o
 Amounts follow a fixed precedence: Dadi's answer > clear vision (confidence ≥ 0.7) > a stated amount > the household-measure lexicon > a guess. Sources more than 2× apart become a question. The LLM writes wording only and cannot change an amount (ADR 0004). Anything under 0.6 confidence becomes an Ask Dadi question, never a silent guess.
 
 ## Where AWS fits
-The reasoning in Andaaz Se runs on **[Strands Agents](https://github.com/strands-agents/sdk-python), the open-source agent framework from AWS**, running on our own computer. Every language and vision call in the pipeline goes through it (`backend/andaaz/models.py`):
+The reasoning in Andaaz Se runs on **[Strands Agents](https://github.com/strands-agents/sdk-python), the open-source agent framework from AWS**, running on our own computer, and the data lives on **AWS**. Every language and vision call in the pipeline goes through it (`backend/andaaz/models.py`):
 
 | Step | What the Strands agent does |
 | --- | --- |
@@ -43,7 +43,17 @@ The reasoning in Andaaz Se runs on **[Strands Agents](https://github.com/strands
 | Writing the recipe | An agent with three tools (`units_lexicon`, `get_transcript`, `get_frames`) writes English and Hindi step text |
 | Cook mode help | Answers "how will I know?" from this recipe and transcript only |
 
-Strands let us get validated Pydantic objects back from the model and swap the model provider with one setting. This submission uses Gemini (free tier) as the model; we did not use an AWS account or any AWS cloud service. The code also has optional S3, Transcribe, DynamoDB and Bedrock backends, which were **not run** for this submission.
+Strands let us get validated Pydantic objects back from the model and swap the model provider with one setting. This submission uses Gemini (free tier) as the model behind Strands.
+
+The AWS services we ran (us-east-1):
+
+| Service | What it does here |
+| --- | --- |
+| Amazon S3 | Private bucket for the uploaded video, stage outputs, frames and clips. The browser uploads and plays media through short-lived presigned URLs; public access is blocked |
+| Amazon DynamoDB | On-demand tables for job progress and finished recipes |
+| AWS CloudFormation and AWS Budgets | One template (`backend/template.yaml`) creates the bucket, both tables and a $5 budget alert |
+
+Speech to text ran on our own computer (Whisper) and the web app ran locally. The code also has Amazon Bedrock (Nova), Transcribe and Amplify options, which were **not used**: our new account was not authorised to call Bedrock models.
 
 ## Results
 We ran one home cooking video (200 s) end to end. Whisper produced 268 words in 41 phrases, and the recipe came out with 9 ingredients and 6 steps, each with a clip. The pipeline was unsure about most amounts and asked about them instead of guessing. We have not yet checked the amounts with the cook, so we claim no accuracy figure.

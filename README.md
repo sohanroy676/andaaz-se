@@ -23,10 +23,11 @@ video → ffmpeg clean-up → Whisper (local, word timestamps)
 Why the evidence step matters: the frame to look at is not the one at the spoken word. The pipeline picks frames by cue type and searches "until" cues through the end of the step. Details: [docs/design.md](docs/design.md); prior art and gaps: [docs/research.md](docs/research.md).
 
 ## Where AWS fits
-Every language and vision model call in the pipeline runs through **[Strands Agents](https://github.com/strands-agents/sdk-python), AWS's open-source agent framework**: sentence labelling, watching each step's frames, the recipe agent with its three tools, and cook-mode help. See `backend/andaaz/models.py` and `backend/andaaz/pipeline/agent.py`. No AWS account is needed.
+Every language and vision model call in the pipeline runs through **[Strands Agents](https://github.com/strands-agents/sdk-python), AWS's open-source agent framework**: sentence labelling, watching each step's frames, the recipe agent with its three tools, and cook-mode help. See `backend/andaaz/models.py` and `backend/andaaz/pipeline/agent.py`. 
+With `STORAGE=s3` and `DB=dynamodb`, media goes to a private **Amazon S3** bucket (presigned URLs only) and jobs and recipes to **Amazon DynamoDB**, both created by the CloudFormation template `backend/template.yaml` with a $5 budget alert. The submitted build ran this way. No AWS account is needed for the offline demo or a fully local run.
 
 ## Stack
-Python 3.12 + FastAPI + Strands Agents on the backend; React + Vite + TypeScript on the frontend. Whisper (on your computer) for speech, the Gemini free tier as the model behind Strands, ffmpeg for media, local files for storage. S3, Transcribe, DynamoDB and Bedrock backends are optional and switched in `.env`.
+Python 3.12 + FastAPI + Strands Agents on the backend; React + Vite + TypeScript on the frontend. Whisper (on your computer) for speech, the Gemini free tier as the model behind Strands, ffmpeg for media, S3 and DynamoDB (or local files) for storage. Each backend is switched in `.env`; Transcribe and Bedrock are optional and were not used for the submission.
 
 ## Quick start
 Needs Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 22 and ffmpeg. No keys needed for the offline demo.
@@ -41,7 +42,7 @@ uv run uvicorn andaaz.api:app --reload    # API on :8000 (also serves frontend/d
 cd frontend && npm ci && npm run dev      # http://localhost:5173, then "Try the demo video"
 ```
 
-To run on your own videos with Whisper and Gemini (no AWS account), follow [docs/NO_AWS_DEMO_GUIDE.md](docs/NO_AWS_DEMO_GUIDE.md). Demo recording: [docs/DEMO_RUN_GUIDE.md](docs/DEMO_RUN_GUIDE.md), Run 3. Optional AWS cloud backends (S3, Transcribe, DynamoDB, Bedrock): [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md).
+To run on your own videos with Whisper and Gemini (no AWS account), follow [docs/NO_AWS_DEMO_GUIDE.md](docs/NO_AWS_DEMO_GUIDE.md). Demo recording: [docs/DEMO_RUN_GUIDE.md](docs/DEMO_RUN_GUIDE.md), Run 3. AWS setup (S3, DynamoDB; optionally Transcribe and Bedrock): [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md).
 
 Process your own video from the command line:
 ```bash

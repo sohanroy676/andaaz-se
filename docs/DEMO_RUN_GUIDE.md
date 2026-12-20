@@ -91,14 +91,15 @@ Restart, process **the same video again**. It runs the real S3 + Transcribe + Dy
 
 ---
 
-## Run 3: demo recording (≤ 3:00), local build with Strands Agents
-The rules: the video must **show** where AWS fits (naming it in the writeup is not enough). Here that is Strands Agents.
+## Run 3: demo recording (≤ 3:00), Strands Agents with S3 and DynamoDB
+The rules: the video must **show** where AWS fits (naming it in the writeup is not enough). Here that is Strands Agents, Amazon S3 and DynamoDB.
 
 ### Before recording
-- [ ] App running (`uv run uvicorn andaaz.api:app --port 8000` from `backend/`), health check shows `"model":"gemini"`.
+- [ ] App running (`uv run uvicorn andaaz.api:app --port 8000` from `backend/`), health check shows `"model":"gemini","storage":"s3","db":"dynamodb"`.
 - [ ] A finished recipe from a consented video is open (this uses no Gemini quota). The cook agreed to appear in a public video.
 - [ ] Editor open at `backend/andaaz/models.py` (`StrandsModel.structured`) and `backend/andaaz/pipeline/agent.py` (the three `@tool` functions).
 - [ ] A terminal showing lines like `Strands Agents: labels with gemini-...` and `Strands tool call: ...` from a real run. Hide keys, email and `.env`.
+- [ ] AWS console tabs in us-east-1: the S3 bucket and the DynamoDB `andaaz-recipes` items. Hide the account id.
 
 ### Script
 | Time | Show | Say |
@@ -107,7 +108,7 @@ The rules: the video must **show** where AWS fits (naming it in the writeup is n
 | 0:20-0:40 | Home page, upload, progress stages | Upload a video. Speech is transcribed on this computer. |
 | 0:40-1:20 | Press play on the recipe page: words light up and the current step follows. Then a range with its badge, tap its time link, a Start and Done pair | The recipe follows the video. Every vague word gets an honest range and the moment that proves it. |
 | 1:20-1:40 | Ask Dadi: answer one question, the ingredient updates | When unsure, it asks. |
-| 1:40-2:30 | Terminal `Strands` lines, then `models.py` and `agent.py` | Strands Agents, AWS's open-source framework, labels the sentences, looks at each step's frames, and runs the recipe agent with three tools. |
+| 1:40-2:30 | S3 bucket, DynamoDB item, terminal `Strands` lines, then `models.py` and `agent.py` | The video and clips sit in a private S3 bucket, the recipe in DynamoDB. Strands Agents, AWS's open-source framework, labels the sentences, looks at each step's frames, and runs the recipe agent with three tools. |
 | 2:30-3:00 | Cook mode, Hindi toggle | Family recipes, saved for the next cook. |
 
 ### After recording

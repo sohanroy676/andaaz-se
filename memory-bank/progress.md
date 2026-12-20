@@ -17,6 +17,8 @@
 
 - 2026-12-20: synced view (video beside recipe, word captions, current step); fixed a Windows race that could fail or hang a job while the page polled it.
 
+- 2026-12-20: first real AWS run (CloudFormation stack, S3, DynamoDB) worked end to end; fixed a duplicate CORS origin that blocked the deploy. Writeup and README updated.
+
 ## In progress
 Nothing in code. Waiting on the user's machine for real runs.
 
