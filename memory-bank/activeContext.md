@@ -19,7 +19,7 @@
 
 - 2026-12-20: the submission is the local build. AWS part is Strands Agents (event page allows open source without an account); no AWS cloud services. Student verification done. Next: UI polish, demo video, submit before midnight IST.
 
-- 2026-12-20 19:22: real AWS run succeeded: S3 + DynamoDB (stack `andaaz`, us-east-1), Gemini + Whisper. Bedrock refused every call (`Operation not allowed`, account not authorised); not used. Settings are at the end of `.env` under `# aws-run-start`.
+- 2026-12-20 19:22: real AWS run succeeded: S3 + DynamoDB (stack `andaaz`, us-east-1), Gemini + Whisper. Bedrock refused every call (`Operation not allowed`, account not authorised); not used. Settings are at the end of `.env` under `# aws-run-start`. Captions and steps matched the video on recipe1.
 
 ## Open questions
 - Speaker labels with multi-language ID: code retries without them if rejected; confirm on the first real run.
