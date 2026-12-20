@@ -335,11 +335,13 @@ def _make_tools(
     @tool
     def units_lexicon(phrase: str, ingredient: str = "") -> str:
         """Convert a household amount phrase (e.g. 'thoda sa', 'do chammach') to a range."""
+        log.info("Strands tool call: units_lexicon")
         return json.dumps(lexicon.units_lexicon(phrase, ingredient or None, katori_ml))
 
     @tool
     def get_transcript(t0: float, t1: float) -> str:
         """What was said between t0 and t1 seconds."""
+        log.info("Strands tool call: get_transcript")
         return "\n".join(
             f"{u.start:.1f}s: {u.text}" for u in labeled if u.end >= t0 and u.start <= t1
         )
@@ -347,6 +349,7 @@ def _make_tools(
     @tool
     def get_frames(step_n: int) -> str:
         """Evidence frame timestamps for a step."""
+        log.info("Strands tool call: get_frames")
         return json.dumps([w.frames for w in windows if w.step_n == step_n])
 
     return [units_lexicon, get_transcript, get_frames]

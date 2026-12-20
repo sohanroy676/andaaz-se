@@ -7,22 +7,25 @@ Built for the WeMakeDevs AWS Winter hackathon (idea: "Andaaz Se"). Status: featu
 ## What it does
 - **Honest amounts.** "Thoda sa" becomes a range (for example 30 to 45 ml) with the cook's own words, a frame from the video and a badge: said, seen or inferred. No fake precision.
 - **Look-for clips.** Every step has a looping clip of the finished state and a Start to Done picture pair, even when "until golden brown" was said minutes before it happened.
-- **Ask Dadi.** Anything uncertain becomes one of at most six short questions, each with the video frame. Answer by tap, text or voice and the recipe updates.
+- **Ask Dadi.** Anything uncertain becomes one of at most six short questions, each with the video frame. Answer by tap or text and the recipe updates.
 - **Cook mode.** One step at a time with timers, read-aloud and Hindi or English text.
 
 It is not a nutrition tool, a live-cooking assistant or a public recipe site. It works on videos made with the cook's consent.
 
 ## How it works
 ```
-video → S3 → ffmpeg clean-up → Amazon Transcribe (en-IN + hi-IN, word timestamps)
-      → utterance labels → step timeline → evidence frames per cue type
-      → vision per step (Gemini Flash, or Nova in Private mode) → Strands recipe agent
-      → validator → clips → DynamoDB → web app (Ask Dadi, recipe card, cook mode)
+video → ffmpeg clean-up → Whisper (local, word timestamps)
+      → utterance labels (Strands Agents) → step timeline → evidence frames per cue type
+      → vision per step (Strands Agents) → Strands recipe agent with tools
+      → validator → clips → web app (Ask Dadi, recipe card, cook mode)
 ```
 Why the evidence step matters: the frame to look at is not the one at the spoken word. The pipeline picks frames by cue type and searches "until" cues through the end of the step. Details: [docs/design.md](docs/design.md); prior art and gaps: [docs/research.md](docs/research.md).
 
+## Where AWS fits
+Every language and vision model call in the pipeline runs through **[Strands Agents](https://github.com/strands-agents/sdk-python), AWS's open-source agent framework**: sentence labelling, watching each step's frames, the recipe agent with its three tools, and cook-mode help. See `backend/andaaz/models.py` and `backend/andaaz/pipeline/agent.py`. No AWS account is needed.
+
 ## Stack
-Python 3.12 + FastAPI + Strands Agents on the backend; React + Vite + TypeScript on the frontend. AWS: S3, Transcribe, DynamoDB, Amplify, Bedrock (Nova). Gemini Flash free tier for vision by default. ffmpeg for media. Everything runs on free tiers and AWS credits.
+Python 3.12 + FastAPI + Strands Agents on the backend; React + Vite + TypeScript on the frontend. Whisper (on your computer) for speech, the Gemini free tier as the model behind Strands, ffmpeg for media, local files for storage. S3, Transcribe, DynamoDB and Bedrock backends are optional and switched in `.env`.
 
 ## Quick start
 Needs Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 22 and ffmpeg. No keys needed for the offline demo.
@@ -37,7 +40,7 @@ uv run uvicorn andaaz.api:app --reload    # API on :8000 (also serves frontend/d
 cd frontend && npm ci && npm run dev      # http://localhost:5173, then "Try the demo video"
 ```
 
-Real runs: copy `.env.example` to `.env` and switch integrations on (`STORAGE=s3`, `DB=dynamodb`, `TRANSCRIBE=aws`, `MODEL=gemini` or `nova`). Full setup (AWS, Bedrock, Transcribe, Gemini, Amplify): [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md). Smoke run, real run and demo recording: [docs/DEMO_RUN_GUIDE.md](docs/DEMO_RUN_GUIDE.md). No AWS yet, only a Gemini key: [docs/NO_AWS_DEMO_GUIDE.md](docs/NO_AWS_DEMO_GUIDE.md).
+To run on your own videos with Whisper and Gemini (no AWS account), follow [docs/NO_AWS_DEMO_GUIDE.md](docs/NO_AWS_DEMO_GUIDE.md). Demo recording: [docs/DEMO_RUN_GUIDE.md](docs/DEMO_RUN_GUIDE.md), Run 3. Optional AWS cloud backends (S3, Transcribe, DynamoDB, Bedrock): [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md).
 
 Process your own video from the command line:
 ```bash

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { api, uploadVideo } from '../api'
 import { go } from '../router'
 
@@ -13,6 +13,7 @@ export default function Home() {
   const [file, setFile] = useState<File | null>(null)
   const [consent, setConsent] = useState(false)
   const [privateMode, setPrivateMode] = useState(false)
+  const [canBePrivate, setCanBePrivate] = useState(false)
   const [cook, setCook] = useState('')
   const [dish, setDish] = useState('')
   const [servings, setServings] = useState('')
@@ -21,6 +22,13 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
 
   const tooBig = file !== null && file.size > MAX_BYTES
+
+  useEffect(() => {
+    api
+      .health()
+      .then((h) => setCanBePrivate(h.private_mode))
+      .catch(() => undefined)
+  }, [])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -98,15 +106,17 @@ export default function Home() {
           <Field label="Your katori ≈ ml" value={katori} onChange={setKatori} type="number" placeholder="150" />
         </div>
 
-        <label className="flex items-start gap-2">
-          <input type="checkbox" checked={privateMode} onChange={(e) => setPrivateMode(e.target.checked)} className="mt-1" />
-          <span>
-            <span className="font-semibold">Private mode</span>
-            <span className="block text-sm text-stone-600">
-              Uses only Amazon Bedrock (Nova). Nothing is sent to Gemini.
+        {canBePrivate && (
+          <label className="flex items-start gap-2">
+            <input type="checkbox" checked={privateMode} onChange={(e) => setPrivateMode(e.target.checked)} className="mt-1" />
+            <span>
+              <span className="font-semibold">Private mode</span>
+              <span className="block text-sm text-stone-600">
+                Uses only Amazon Bedrock (Nova). Nothing is sent to Gemini.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        )}
 
         <label className="flex items-start gap-2 rounded-xl bg-haldi-100 p-3">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />

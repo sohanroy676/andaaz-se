@@ -43,6 +43,19 @@ from andaaz.storage import LocalStorage, Storage, make_storage
 
 log = logging.getLogger(__name__)
 
+NO_PRIVATE_MODE = "Private mode needs Amazon Bedrock, which is not set up here"
+
+
+def show_pipeline_logs() -> None:
+    """Uvicorn only prints its own loggers; print ours too, so model calls can be followed."""
+    ours = logging.getLogger("andaaz")
+    if not ours.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+        ours.addHandler(handler)
+    ours.setLevel(logging.INFO)
+
+
 ALLOWED_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".3gp"}
 ALLOWED_TYPES = {
     "video/mp4",
@@ -74,6 +87,7 @@ def create_app(
     store: Store | None = None,
     pipeline: Pipeline | None = None,
 ) -> FastAPI:
+    show_pipeline_logs()
     settings = settings or get_settings()
     storage = storage or make_storage(settings)
     store = store or make_store(settings)
@@ -129,12 +143,15 @@ def create_app(
             "storage": settings.storage,
             "db": settings.db,
             "transcribe": settings.transcribe,
+            "private_mode": settings.private_mode_available,
         }
 
     @app.post("/api/jobs")
     def create_job(meta: JobMeta) -> dict[str, Any]:
         if not meta.consent:
             raise HTTPException(400, "The person filmed must agree before we process the video")
+        if meta.private_mode and not settings.private_mode_available:
+            raise HTTPException(400, NO_PRIVATE_MODE)
         if Path(meta.filename).suffix.lower() not in ALLOWED_EXT:
             raise HTTPException(400, "Please upload a video file (mp4, mov, webm, mkv, 3gp)")
         if meta.content_type not in ALLOWED_TYPES:
@@ -230,6 +247,8 @@ def create_app(
     @app.post("/api/demo")
     def demo(private_mode: bool = False) -> dict[str, Any]:
         """Run the synthetic demo video (no real person, no keys needed)."""
+        if private_mode and not settings.private_mode_available:
+            raise HTTPException(400, NO_PRIVATE_MODE)
         demo_dir = settings.var_dir / "demo"
         video = demo_dir / "demo.mp4"
         if not video.exists():

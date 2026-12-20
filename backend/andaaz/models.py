@@ -188,6 +188,13 @@ class StrandsModel(ModelClient):
             if item.label:
                 content.append({"text": item.label})
             content.append({item.kind: {"format": item.fmt, "source": {"bytes": item.data}}})
+        log.info(
+            "Strands Agents: %s with %s (%d images, %d tools)",
+            task.split(":", 1)[0] if task.startswith("chat:") else task,
+            self.name,
+            sum(1 for m in media if m.kind == "image"),
+            len(tools),
+        )
         agent = Agent(model=self._strands_model(), tools=list(tools), callback_handler=None)
         result = agent(content, structured_output_model=output)
         reply = result.structured_output

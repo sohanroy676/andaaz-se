@@ -10,9 +10,9 @@ What you can and cannot do:
 | Speech to text | Whisper on your computer (word-level times, no speaker labels) | Amazon Transcribe (word-level times, speaker labels) |
 | Storage and database | local folder | S3 and DynamoDB |
 | Private mode (Nova only) | **No** (needs AWS Bedrock) | Yes |
-| Counts as "built on AWS" for the hackathon | **No**: the submitted demo video must show AWS | Yes |
+| Counts as "built on AWS" for the hackathon | Yes, through Strands Agents (AWS open source); show it in the video | Yes |
 
-So treat this as a rehearsal and a fallback. Switch to [SETUP_GUIDE.md](SETUP_GUIDE.md) for the real submission.
+This is the setup used for the submission. [SETUP_GUIDE.md](SETUP_GUIDE.md) is optional, for adding AWS cloud services.
 
 Privacy: the free Gemini tier may use what you send to improve Google products. Only use a video whose cook agreed to it. The sample in Run A has no real person.
 

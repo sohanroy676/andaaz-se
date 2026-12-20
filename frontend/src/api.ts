@@ -159,7 +159,7 @@ export function mediaUrl(url: string | null): string | null {
 }
 
 export const api = {
-  health: () => call<{ model: string; storage: string; transcribe: string }>('/api/health'),
+  health: () => call<{ model: string; storage: string; transcribe: string; private_mode: boolean }>('/api/health'),
   createJob: (meta: JobMeta) =>
     call<{ job: Job; upload: { url: string; headers: Record<string, string> } }>('/api/jobs', {
       method: 'POST',

@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     # Empty: local media links are relative, so they work on any host name or port.
     public_base_url: str = ""
 
+    @property
+    def private_mode_available(self) -> bool:
+        """Private mode needs Amazon Bedrock, so offer it only when Bedrock is in use."""
+        return self.model == "nova" or self.nova_fallback
+
 
 @lru_cache
 def get_settings() -> Settings:

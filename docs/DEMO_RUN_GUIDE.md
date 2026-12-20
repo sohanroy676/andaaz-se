@@ -91,43 +91,24 @@ Restart, process **the same video again**. It runs the real S3 + Transcribe + Dy
 
 ---
 
-## Run 3: demo recording (≤ 3:00)
-### Before you press record (10 minutes)
-- [ ] Backend running, health check OK; browser at 127.0.0.1:8000 (or your Amplify URL).
-- [ ] A **finished** recipe for the real video already exists (so you don't wait on the processing time), and a second video ready to upload live if you want to show the progress bar. Cut the waiting in editing.
-- [ ] AWS console tabs open and logged in, region us-east-1: **S3** bucket (folders `raw/`, `work/`, `clips/`), **Transcribe** > Transcription jobs (the finished job, languages hi-IN + en-IN), **DynamoDB** > `andaaz-recipes` > Explore items, **Bedrock** (Private mode run), **Amplify** app page. Hide the account id and any email from the screen.
-- [ ] Baseline file `eval/results/baseline-<id>.md` open in a viewer.
-- [ ] Phone/browser in a narrow window for the "phone" feel; notifications off; screen at 1080p.
-- [ ] Do a full dry run once with a stopwatch.
+## Run 3: demo recording (≤ 3:00), local build with Strands Agents
+The rules: the video must **show** where AWS fits (naming it in the writeup is not enough). Here that is Strands Agents.
+
+### Before recording
+- [ ] App running (`uv run uvicorn andaaz.api:app --port 8000` from `backend/`), health check shows `"model":"gemini"`.
+- [ ] A finished recipe from a consented video is open (this uses no Gemini quota). The cook agreed to appear in a public video.
+- [ ] Editor open at `backend/andaaz/models.py` (`StrandsModel.structured`) and `backend/andaaz/pipeline/agent.py` (the three `@tool` functions).
+- [ ] A terminal showing lines like `Strands Agents: labels with gemini-...` and `Strands tool call: ...` from a real run. Hide keys, email and `.env`.
 
 ### Script
-| Time | Show | Say (short) |
+| Time | Show | Say |
 | --- | --- | --- |
-| 0:00–0:20 | Clip of the cook: "thoda sa ghee… jab tak rang na badal jaaye." Then the text "Kitna? Kab tak?" | Grandparents cook by feel. A video keeps it, but a first-timer still can't tell how much "thoda sa" is or when "done" is. |
-| 0:20–0:45 | Home page: consent box, upload the video; progress stages. Then AWS tabs: S3 object, Transcribe job (hi-IN + en-IN), DynamoDB item | Upload goes straight to a private S3 bucket. Amazon Transcribe hears Hindi and English together. The recipe is stored in DynamoDB. |
-| 0:45–1:30 | Recipe card: the "thoda sa ghee" ingredient: range + 👁 seen + quote, tap ▶ 04:12 so the video jumps. Then a "jab tak" step: Start → Done pair, tap Done to play the loop | Every vague word becomes an honest range with proof from the exact moment. "Jab tak" is checked through the end of the step, so the done look is the one that appears minutes later. |
-| 1:30–1:55 | `baseline-<id>.md` next to the card for the same 3 ingredients | One-shot LLM: "2 tbsp ghee", no evidence. Andaaz Se: "30–45 ml, seen at 04:12". |
-| 1:55–2:15 | Ask Dadi: answer one question; ingredient turns ✅ Dadi's answer. Re-upload or open a Private-mode recipe: 🔒 badge; Bedrock tab | Anything uncertain is a question, not a guess. Private mode uses only Amazon Nova. |
-| 2:15–2:45 | Architecture slide (S3, Transcribe, Strands Agents, Gemini/Nova, DynamoDB, Amplify) and a flash of `andaaz/models.py` (Strands) | Built on AWS: S3, Transcribe, Strands, Bedrock, DynamoDB, Amplify. |
-| 2:45–3:00 | Cook mode with timer and Hindi toggle | Family recipes saved before they are lost. Next: more languages. |
-
-Must be visible somewhere in the video (hackathon rule): the **AWS console** (S3, Transcribe, DynamoDB) and the **Strands code**.
+| 0:00-0:20 | The cook saying "thoda sa..." and "jab tak..." | Home cooks measure by feel. A first-timer can't tell how much, or until when. |
+| 0:20-0:40 | Home page, upload, progress stages | Upload a video. Speech is transcribed on this computer. |
+| 0:40-1:20 | Recipe card: a range with its badge, tap the time link, a Start and Done pair, play the clip | Every vague word gets an honest range and the moment that proves it. |
+| 1:20-1:40 | Ask Dadi: answer one question, the ingredient updates | When unsure, it asks. |
+| 1:40-2:30 | Terminal `Strands` lines, then `models.py` and `agent.py` | Strands Agents, AWS's open-source framework, labels the sentences, looks at each step's frames, and runs the recipe agent with three tools. |
+| 2:30-3:00 | Cook mode, Hindi toggle | Family recipes, saved for the next cook. |
 
 ### After recording
-1. Edit down to **under 3:00**; export 1080p.
-2. YouTube > Upload > **Unlisted** (or public). Add the repo link in the description.
-3. **Open the link in a private/incognito window while logged out** and confirm it plays.
-4. Paste the link into `WRITEUP.md` (top line), commit to a `docs/` branch, push.
-5. Submit: repo URL, WRITEUP, video link on the hackathon form (rules: https://www.wemakedevs.org/aws/rules). Aim for 9:30 PM IST; the hard deadline is 11:59 PM IST.
-
-### If something fails during the demo
-| Problem | Fallback |
-| --- | --- |
-| Gemini rate limit or outage | Set `MODEL=nova` and restart, or use the replay (`MODEL=replay`, Run 2h) |
-| Transcribe slow | Show the already finished job; cut the wait in editing |
-| Upload fails (CORS) | Stack `AllowedOrigin` must equal the page origin; or use the CLI `run` and show the result page |
-| Amplify page can't reach the backend | Present from http://127.0.0.1:8000 and only show the Amplify console tab |
-| Live run looks wrong | Use the recorded good run; never show an unreviewed run |
-
-### After the demo: reset data
-Delete a test recipe with the **Delete recipe and video** button (removes the S3 objects and DynamoDB items), or clear everything later with the clean-up steps in SETUP_GUIDE Part 9.
+Keep it under 3:00, upload to YouTube (public or unlisted), check the link while signed out, add it to `WRITEUP.md`, then submit the repo, writeup and video before midnight IST.

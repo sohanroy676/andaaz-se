@@ -137,3 +137,11 @@ def test_full_flow(client: TestClient, demo_files: tuple[Path, Path]) -> None:
 def test_demo_endpoint(client: TestClient) -> None:
     job_id = client.post("/api/demo").json()["job"]["job_id"]
     assert wait_done(client, job_id)["status"] in ("needs_review", "ready")
+
+
+def test_private_mode_is_refused_without_bedrock(client: TestClient) -> None:
+    assert client.get("/api/health").json()["private_mode"] is False
+    body = {"consent": True, "private_mode": True}
+    assert client.post("/api/jobs", json=body).status_code == 400
+    assert client.post("/api/demo?private_mode=true").status_code == 400
+    assert Settings(model="gemini", nova_fallback=True).private_mode_available

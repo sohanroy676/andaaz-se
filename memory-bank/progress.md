@@ -13,6 +13,8 @@
 
 - 2026-12-20: local no-AWS run: `TRANSCRIBE=whisper` (faster-whisper), Bedrock fallback off unless `NOVA_FALLBACK=true`, default Gemini model `gemini-3.5-flash-lite`, Windows path, upload URL and CLI encoding fixes, delete removes local copies. `.env.example` not yet updated.
 
+- 2026-12-20: Strands highlighted in UI, logs, README and writeup; Private mode offered only when Bedrock is in use.
+
 ## In progress
 Nothing in code. Waiting on the user's machine for real runs.
 

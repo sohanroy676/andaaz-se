@@ -15,48 +15,44 @@ Upload a phone video of someone cooking and talking. Andaaz Se returns a recipe 
 - **"It should look like this."** Every step has a Start and Done picture pair and a 4-second looping clip of the done state, even when "jab tak golden brown" was said minutes before it happened.
 - **Ask Dadi.** Anything uncertain becomes one of at most six questions, each with the frame from the video. One tap ("less", "about right", "more") or a typed answer ("do chammach") updates the recipe at once.
 - **Cook mode.** One step at a time, timers from the real elapsed time, read-aloud in Hindi or English, and a "kaise pata chalega?" helper grounded only in this recipe and transcript.
-- **Private mode.** Uses only Amazon Bedrock (Nova 2 Lite); nothing goes to Gemini. A test enforces this.
 - Hindi/English toggle, a serving scaler that warns that spices and times do not scale linearly, safety notes (hot ghee, pressure cookers, milk boiling over), a family cookbook, WhatsApp share and a delete button that removes the video and every clip.
 
 ## How it works
 ```
-phone ─presigned PUT─▶ S3 raw/ ─▶ ingest (ffmpeg: constant fps, denoised 16 kHz audio, scene cuts, sharpness, motion)
-  ─▶ Amazon Transcribe (multi-language ID en-IN + hi-IN, word timestamps, speaker labels, custom vocabulary)
-  ─▶ utterances (split at pauses, merge "jab tak ..." clauses, one batched LLM labelling call + Devanagari/Roman regex cross-check)
+phone video ─▶ ingest (ffmpeg: constant fps, denoised 16 kHz audio, scene cuts, sharpness, motion)
+  ─▶ speech to text (Whisper large-v3 on this computer, word timestamps)
+  ─▶ utterances ........ [Strands Agents] labels every sentence, cross-checked by a Devanagari/Roman regex
   ─▶ timeline (steps, Meanwhile tracks, open UNTIL conditions, recording cuts)
-  ─▶ evidence windows per cue type ─▶ vision: one batched call per step (≤ 12 per video)
-  ─▶ recipe: deterministic amounts + Strands agent for wording ─▶ validator ─▶ clips ─▶ DynamoDB ─▶ web app
+  ─▶ evidence windows per cue type
+  ─▶ vision ............ [Strands Agents] one call per step with that step's frames (≤ 12 per video)
+  ─▶ recipe ............ deterministic amounts + [Strands agent with tools] for wording
+  ─▶ validator ─▶ clips ─▶ web app
 ```
 The key idea is the **Temporal Cue Resolver**: the frame to look at is not the one at the spoken word. A quantity is checked from 3 s before to 6 s after the words; an "until" cue is checked from the words to the end of the step (until the cook confirms, moves to the next action, or a recording cut), with a frame every 15 s and four dense frames just before the next action. Frames are compared with the step's before-frame, because kitchen lighting and phone auto-exposure change colours.
 
 Amounts follow a fixed precedence: Dadi's answer > clear vision (confidence ≥ 0.7) > a stated amount > the household-measure lexicon > a guess. Sources more than 2× apart become a question. The LLM writes wording only and cannot change an amount (ADR 0004). Anything under 0.6 confidence becomes an Ask Dadi question, never a silent guess.
 
-## Built on AWS
-- **Amazon S3**: private bucket, presigned PUT and GET only, lifecycle on raw uploads.
-- **Amazon Transcribe**: batch jobs with multi-language identification (hi-IN + en-IN), word timestamps, speaker labels and a custom vocabulary of kitchen words.
-- **Strands Agents** (AWS open source): every model call, structured output, and the recipe agent's tools (`units_lexicon`, `get_transcript`, `get_frames`).
-- **Amazon Bedrock, Nova 2 Lite** (`us.amazon.nova-2-lite-v1:0`): fallback model and the only model in Private mode.
-- **Amazon DynamoDB**: Jobs and Recipes tables.
-- **AWS Amplify Hosting**: the web app (`amplify.yml`).
-- **AWS CloudFormation and Budgets**: `backend/template.yaml` creates the bucket, tables and a $5 alert.
+## Where AWS fits
+The reasoning in Andaaz Se runs on **[Strands Agents](https://github.com/strands-agents/sdk-python), the open-source agent framework from AWS**, running on our own computer. Every language and vision call in the pipeline goes through it (`backend/andaaz/models.py`):
 
-Gemini Flash (free tier) is the default vision model to keep the project free.
+| Step | What the Strands agent does |
+| --- | --- |
+| Sentence labelling | Structured output: cue type, ingredient, amount phrase, target state |
+| Watching each step | Images plus structured output: amounts seen, the first frame where "done" holds, look-for cues |
+| Writing the recipe | An agent with three tools (`units_lexicon`, `get_transcript`, `get_frames`) writes English and Hindi step text |
+| Cook mode help | Answers "how will I know?" from this recipe and transcript only |
+
+Strands let us get validated Pydantic objects back from the model and swap the model provider with one setting. This submission uses Gemini (free tier) as the model; we did not use an AWS account or any AWS cloud service. The code also has optional S3, Transcribe, DynamoDB and Bedrock backends, which were **not run** for this submission.
 
 ## Results
-_Measured on consented videos with the mini-eval in `eval/` (fill in after the runs; report the real numbers even if modest):_
-
-| Video | Quantities confirmed by the cook | "Until" done-frames judged correct | Questions asked |
-| --- | --- | --- | --- |
-| Gajar ka halwa | _tbd_ | _tbd_ | _tbd_ |
-| Second winter dish | _tbd_ | _tbd_ | _tbd_ |
-
-Baseline comparison (`uv run python -m andaaz.cli baseline <id>`): the same transcript through one "write the recipe" prompt gives single numbers with no timestamp or provenance; the table in `eval/results/` shows both side by side.
+We ran one home cooking video (200 s) end to end. Whisper produced 268 words in 41 phrases, and the recipe came out with 9 ingredients and 6 steps, each with a clip. The pipeline was unsure about most amounts and asked about them instead of guessing. We have not yet checked the amounts with the cook, so we claim no accuracy figure.
 
 Engineering checks: 100+ backend tests (unit, pipeline on a generated video, API, privacy) and component tests for Ask Dadi and the recipe card run in CI; no test calls a real service.
 
 ## Limits and honesty
-- Accuracy is only claimed for what the mini-eval measures.
-- Transcribe on a strong regional accent may be weak; the custom vocabulary and the vision cross-check help, and a wrong amount ends up as a question rather than a confident number.
+- No accuracy figure is claimed until the mini-eval in `eval/` has been run with a cook.
+- Speech to text on a strong regional accent may be weak, and Whisper does not tell speakers apart.
+- The free Gemini tier has a small daily limit and may use what is sent to improve Google products.
 - When the pan is out of frame or hidden by steam, the model must answer `visible: false`, and the item becomes a question.
 - Processing needs the cook's consent (checkbox at upload). Videos and transcripts of real people are never committed.
 

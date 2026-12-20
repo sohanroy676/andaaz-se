@@ -17,6 +17,8 @@ All code for 0.1.0 to 0.3.0 and the 1.0.0 docs is on `main` (2026-12-19 night). 
 
 - 2026-12-20: build and check the non-AWS app first (Whisper + Gemini free tier), add AWS afterwards. Whisper and Gemini not yet tried on a real cooking video.
 
+- 2026-12-20: the submission is the local build. AWS part is Strands Agents (event page allows open source without an account); no AWS cloud services. Student verification done. Next: UI polish, demo video, submit before midnight IST.
+
 ## Open questions
 - Speaker labels with multi-language ID: code retries without them if rejected; confirm on the first real run.
 - Gemini free-tier video limits; Nova 2 Lite quality on Indian cooking video: untested.

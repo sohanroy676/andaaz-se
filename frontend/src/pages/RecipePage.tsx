@@ -64,7 +64,11 @@ export default function RecipePage({ id, tab }: { id: string; tab: 'card' | 'ask
           <h1 className="text-3xl font-bold text-haldi-900">{recipe.title}</h1>
           <p className="text-sm text-stone-600">
             {recipe.cook && <>by {recipe.cook} · </>}
-            {recipe.private_mode ? '🔒 Private mode (Amazon Nova)' : `model: ${recipe.model}`}
+            {recipe.private_mode
+              ? '🔒 Private mode (Amazon Nova)'
+              : ['offline', 'replay'].includes(recipe.model)
+                ? 'no live model'
+                : `Strands Agents (AWS open source) · ${recipe.model}`}
             {recipe.eval.total > 0 && ` · ${recipe.eval.confirmed}/${recipe.eval.total} amounts confirmed by the cook`}
           </p>
           <div className="flex flex-wrap items-center gap-2">

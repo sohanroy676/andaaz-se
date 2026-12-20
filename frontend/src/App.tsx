@@ -26,7 +26,7 @@ export default function App() {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">{body}</main>
       <footer className="pb-8 text-center text-xs text-stone-500">
-        Built on Amazon S3, Transcribe, DynamoDB, Bedrock and Strands Agents. Videos stay private.
+        Built with Strands Agents, the open-source agent framework from AWS.
       </footer>
     </div>
   )
