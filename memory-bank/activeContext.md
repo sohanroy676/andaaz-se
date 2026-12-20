@@ -21,6 +21,8 @@
 
 - 2026-12-20 19:22: real AWS run succeeded: S3 + DynamoDB (stack `andaaz`, us-east-1), Gemini + Whisper. Bedrock refused every call (`Operation not allowed`, account not authorised); not used. Settings are at the end of `.env` under `# aws-run-start`. Captions and steps matched the video on recipe1.
 
+- 2026-12-20 evening: recipe page is video + slideshow (`components/SlideshowRecipe.tsx`, `slides.ts`, `reactions.ts`), replacing `SyncedVideo.tsx` and the card list. On branch `feat/slideshow-ui` (includes PR #2); not yet checked in a browser or merged. If it is not right, demo from `main`.
+
 ## Open questions
 - Speaker labels with multi-language ID: code retries without them if rejected; confirm on the first real run.
 - Gemini free-tier video limits; Nova 2 Lite quality on Indian cooking video: untested.

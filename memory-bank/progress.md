@@ -19,6 +19,8 @@
 
 - 2026-12-20: first real AWS run (CloudFormation stack, S3, DynamoDB) worked end to end; fixed a duplicate CORS origin that blocked the deploy. Writeup and README updated.
 
+- 2026-12-20: slideshow recipe UI on real data (step parts, illustrations, reactions, pause before next step) on `feat/slideshow-ui`; 22 frontend tests pass.
+
 ## In progress
 Nothing in code. Waiting on the user's machine for real runs.
 
