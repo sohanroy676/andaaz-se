@@ -68,8 +68,11 @@ export default function Home() {
 
   return (
     <div className="space-y-6">
-      <section className="text-center">
-        <h1 className="text-3xl font-bold text-haldi-900">Save a family recipe</h1>
+      <section className="pt-slide-in text-center">
+        <div className="pt-float mb-2 text-5xl" aria-hidden>
+          👵🏽🍲
+        </div>
+        <h1 className="text-4xl font-extrabold tracking-tight text-haldi-900">Save a family recipe</h1>
         <p className="mt-2 text-stone-600">
           Upload a video of someone cooking and talking. We turn every “thoda sa” and “jab tak”
           into a recipe a first-timer can follow, with the moment from the video to prove it.
@@ -78,7 +81,7 @@ export default function Home() {
 
       <section className="grid gap-3 sm:grid-cols-3">
         {TIPS.map(([icon, title, body]) => (
-          <div key={title} className="card">
+          <div key={title} className="card pt-pop">
             <div className="text-2xl">{icon}</div>
             <div className="font-semibold">{title}</div>
             <div className="text-sm text-stone-600">{body}</div>

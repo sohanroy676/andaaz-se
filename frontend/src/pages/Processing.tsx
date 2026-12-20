@@ -3,12 +3,12 @@ import { api, type Job } from '../api'
 import { go } from '../router'
 
 // Backend stages grouped into the five steps the cook's family sees.
-const PHASES: { label: string; stages: string[] }[] = [
-  { label: 'Listening', stages: ['created', 'uploaded', 'ingest', 'transcribe'] },
-  { label: 'Understanding', stages: ['utterances', 'timeline'] },
-  { label: 'Finding andaaz moments', stages: ['windows'] },
-  { label: 'Watching', stages: ['vision'] },
-  { label: 'Writing', stages: ['agent', 'validate', 'clips'] },
+const PHASES: { label: string; emoji: string; stages: string[] }[] = [
+  { label: 'Listening', emoji: '👂', stages: ['created', 'uploaded', 'ingest', 'transcribe'] },
+  { label: 'Understanding', emoji: '🔎', stages: ['utterances', 'timeline'] },
+  { label: 'Finding andaaz moments', emoji: '🤏', stages: ['windows'] },
+  { label: 'Watching', emoji: '🖼️', stages: ['vision'] },
+  { label: 'Writing', emoji: '✍️', stages: ['agent', 'validate', 'clips'] },
 ]
 
 function phaseIndex(stage: string): number {
@@ -53,8 +53,19 @@ export default function Processing({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div className="card mx-auto max-w-md space-y-4">
-      <h1 className="text-xl font-bold text-haldi-900">Making the recipe…</h1>
+    <div className="card pt-pop mx-auto max-w-md space-y-4">
+      <div className="text-center">
+        <div className="relative mx-auto size-24" aria-hidden>
+          <div className={`absolute inset-0 rounded-full border-4 border-orange-200 border-t-orange-600 ${failed ? '' : 'pt-spin'}`} />
+          <div className="pt-float absolute inset-0 flex items-center justify-center text-4xl">🍲</div>
+        </div>
+        <h1 className="mt-3 text-xl font-bold text-haldi-900">Making the recipe…</h1>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-haldi-100">
+        <div className="relative h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-700" style={{ width: `${(current / PHASES.length) * 100}%` }}>
+          <div className="pt-shimmer absolute inset-0" />
+        </div>
+      </div>
       <ol className="space-y-2">
         {PHASES.map((p, i) => {
           const state = i < current ? 'done' : i === current ? (failed ? 'failed' : 'active') : 'todo'
@@ -74,6 +85,7 @@ export default function Processing({ jobId }: { jobId: string }) {
               >
                 {state === 'done' ? '✓' : state === 'failed' ? '!' : i + 1}
               </span>
+              <span aria-hidden>{p.emoji}</span>
               <span className={state === 'todo' ? 'text-stone-400' : 'font-medium'}>{p.label}</span>
             </li>
           )
