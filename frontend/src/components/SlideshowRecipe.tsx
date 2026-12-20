@@ -5,7 +5,7 @@ import { mediaUrl, type Ingredient, type Phrase, type Recipe } from '../api'
 import { fmtQty, fmtTs } from '../format'
 import { useT, type Lang } from '../i18n'
 import { reactionFor } from '../reactions'
-import { buildSlides, slideAt, type Slide } from '../slides'
+import { buildSlides, slideAt, stepStarts, stopBefore, type Slide } from '../slides'
 import { currentPhrase, currentWord } from '../sync'
 import Illustration from './Illustration'
 import { artFor } from './art'
@@ -242,6 +242,8 @@ export default function SlideshowRecipe(props: {
   const [rate, setRate] = useState(1)
   const [follow, setFollow] = useState(true)
   const [picked, setPicked] = useState(0)
+  const [pauseSteps, setPauseSteps] = useState(false)
+  const [heldBefore, setHeldBefore] = useState<number | null>(null)
   const slides = useMemo(() => buildSlides(r, phrases, lang), [r, phrases, lang])
   const synced = follow && Boolean(r.video_url)
   const index = synced ? slideAt(slides, time) : Math.min(picked, slides.length - 1)
@@ -250,14 +252,28 @@ export default function SlideshowRecipe(props: {
   // `timeupdate` fires only a few times a second; follow every frame while playing.
   useEffect(() => {
     if (!playing) return
+    const starts = pauseSteps ? stepStarts(slides) : []
+    let prev = videoRef.current?.currentTime ?? 0
     let frame = requestAnimationFrame(function tick() {
-      setTime(videoRef.current?.currentTime ?? 0)
+      const video = videoRef.current
+      const now = video?.currentTime ?? 0
+      const stop = stopBefore(prev, now, starts)
+      prev = now
+      if (video && stop) {
+        video.pause()
+        video.currentTime = stop.at
+        setTime(stop.at)
+        setHeldBefore(stop.n)
+        return
+      }
+      setTime(now)
       frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
-  }, [playing, videoRef])
+  }, [playing, pauseSteps, slides, videoRef])
 
   const seek = (s: number) => {
+    setHeldBefore(null)
     if (videoRef.current) videoRef.current.currentTime = s
     setTime(s)
   }
@@ -315,6 +331,7 @@ export default function SlideshowRecipe(props: {
               }}
             />
           )}
+          {r.video_url && <Switch label={t('pauseBefore')} on={pauseSteps} onChange={setPauseSteps} />}
           {props.actions}
         </div>
       </div>
@@ -330,7 +347,10 @@ export default function SlideshowRecipe(props: {
                 muted={muted}
                 className="size-full object-contain"
                 onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || r.video_duration)}
-                onPlay={() => setPlaying(true)}
+                onPlay={() => {
+                  setPlaying(true)
+                  setHeldBefore(null)
+                }}
                 onPause={() => setPlaying(false)}
                 onEnded={() => setPlaying(false)}
                 onTimeUpdate={read}
@@ -341,6 +361,11 @@ export default function SlideshowRecipe(props: {
                 <button className="absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-white/90 text-3xl text-orange-600 shadow-xl hover:scale-105" onClick={toggle} aria-label="Play video">
                   ▶
                 </button>
+              )}
+              {heldBefore !== null && !playing && (
+                <p className="pt-pop absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-orange-600 px-4 py-1.5 text-sm font-semibold text-white shadow-lg" role="status">
+                  ⏸ {t('pausedBefore')} {heldBefore}
+                </p>
               )}
               {reaction && (
                 <div

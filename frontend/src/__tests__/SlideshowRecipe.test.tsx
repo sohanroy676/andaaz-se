@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -60,6 +60,19 @@ describe('Slideshow recipe', () => {
     expect(reactionFor('So good.')?.emoji).toBe('😋')
     expect(reactionFor('Bye.')?.emoji).toBe('🙏')
     expect(reactionFor('Toast the bread on both sides.')).toBeNull()
+  })
+
+  it('pauses before the next step when asked to', async () => {
+    const { seek } = show()
+    const video = document.querySelector('video')!
+    video.pause = vi.fn()
+    await userEvent.click(screen.getByRole('switch', { name: 'Pause before next step' }))
+    seek(29.8)
+    fireEvent.play(video)
+    video.currentTime = 29.95
+    await waitFor(() => expect(video.pause).toHaveBeenCalled())
+    fireEvent.pause(video)
+    expect(screen.getByRole('status')).toHaveTextContent('step 2')
   })
 
   it('jumps to the evidence', async () => {

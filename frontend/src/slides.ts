@@ -61,6 +61,21 @@ export function buildSlides(recipe: Recipe, phrases: Phrase[], lang: Lang): Slid
   return slides
 }
 
+const STOP_EARLY_S = 0.1
+
+/** Where each step after the first begins. */
+export function stepStarts(slides: Slide[]): { n: number; time: number }[] {
+  return slides.flatMap((s) => (s.kind === 'step' && s.part === 1 ? [{ n: s.step.n, time: s.time }] : [])).slice(1)
+}
+
+/** The step playback is about to run into between two readings, and where to hold the video. */
+export function stopBefore(prev: number, now: number, starts: { n: number; time: number }[]) {
+  if (now - prev > 1) return null // a jump made by the viewer, not playback
+  // The small margin lets play carry on from a held position.
+  const next = starts.find((s) => prev < s.time - STOP_EARLY_S - 0.02 && now >= s.time - STOP_EARLY_S)
+  return next ? { n: next.n, at: next.time - STOP_EARLY_S } : null
+}
+
 /** The slide showing at `t` seconds into the video. */
 export function slideAt(slides: Slide[], t: number): number {
   return slides.reduce((found, s, i) => (s.time <= t ? i : found), 0)

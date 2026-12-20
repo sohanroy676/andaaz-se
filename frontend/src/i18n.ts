@@ -15,6 +15,8 @@ const STRINGS = {
   done: { en: 'Done', hi: 'तैयार' },
   enjoy: { en: 'Enjoy!', hi: 'मज़े से खाइए!' },
   shouldLook: { en: 'It should look like this', hi: 'ऐसा दिखना चाहिए' },
+  pauseBefore: { en: 'Pause before next step', hi: 'अगले स्टेप से पहले रुकें' },
+  pausedBefore: { en: 'Paused. Press play for step', hi: 'रुका है। चलाने पर आएगा स्टेप' },
   follow: { en: 'Follow video', hi: 'वीडियो के साथ चलें' },
   step: { en: 'Step', hi: 'स्टेप' },
   askDadi: { en: 'Ask Dadi', hi: 'दादी से पूछें' },

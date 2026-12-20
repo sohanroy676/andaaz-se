@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { Phrase } from '../api'
-import { buildSlides, slideAt, splitText } from '../slides'
+import { buildSlides, slideAt, splitText, stopBefore } from '../slides'
 import { recipe } from './fixtures'
 
 const long =
   'Heat the pan, add some butter, and toast the bread on both sides until golden brown. For 0.5 minutes, quickly fry the ham on each side.'
 
 describe('slides', () => {
+  it('holds the video just before the next step, once', () => {
+    const starts = [{ n: 2, time: 30 }]
+    expect(stopBefore(29.85, 29.92, starts)).toEqual({ n: 2, at: 29.9 })
+    expect(stopBefore(29.9, 29.95, starts)).toBeNull() // playing on from the held spot
+    expect(stopBefore(10, 40, starts)).toBeNull() // the viewer jumped
+  })
+
   it('splits long steps into parts and takes the tip out', () => {
     expect(splitText(long).parts).toHaveLength(2)
     expect(splitText(long).parts[1]).toMatch(/^For 0\.5 minutes/)
