@@ -196,3 +196,18 @@ def test_whisper_hearing_nothing_fails(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(models, "whisper_transcribe", lambda *args: [])
     with pytest.raises(tx.TranscribeError, match="no words"):
         tx.transcribe_whisper(tmp_path / "a.wav", Settings(transcribe="whisper"))
+
+
+def test_installed_audio_library_works_with_whisper(tmp_path: Path) -> None:
+    """A newer `av` once broke faster-whisper's audio reading; no model is needed to see it."""
+    import wave
+
+    from faster_whisper.audio import decode_audio
+
+    path = tmp_path / "tone.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(b"\x00\x00" * 16000)
+    assert len(decode_audio(str(path))) == 16000

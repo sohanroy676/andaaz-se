@@ -5,6 +5,7 @@ description = "Andaaz Se: turn a Hinglish home cooking video into a recipe a fir
 license = "MIT"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "av>=11,<17",
     "boto3>=1.35",
     "fastapi>=0.115",
     "faster-whisper>=1.2.1",
