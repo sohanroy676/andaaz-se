@@ -11,7 +11,7 @@ Parameters:
     Description: Email for the budget alert
   AllowedOrigin:
     Type: String
-    Default: "http://localhost:5173"
+    Default: "http://127.0.0.1:5173"
     Description: Web app origin allowed to PUT videos with presigned URLs
   BudgetUsd:
     Type: Number

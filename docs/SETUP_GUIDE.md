@@ -79,7 +79,7 @@ One CloudFormation stack from `backend/template.yaml`: a private S3 bucket (publ
 cd backend
 aws cloudformation deploy --region us-east-1 \
   --template-file template.yaml --stack-name andaaz \
-  --parameter-overrides AlertEmail=YOUR_EMAIL AllowedOrigin=http://localhost:5173
+  --parameter-overrides AlertEmail=YOUR_EMAIL AllowedOrigin=http://127.0.0.1:5173
 aws cloudformation describe-stacks --region us-east-1 --stack-name andaaz \
   --query "Stacks[0].Outputs" --output table
 ```
