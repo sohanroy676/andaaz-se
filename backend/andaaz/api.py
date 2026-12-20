@@ -9,6 +9,7 @@ Dadi answers. Media is only served through short-lived signed URLs.
 from __future__ import annotations
 
 import logging
+import shutil
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -266,6 +267,9 @@ def create_app(
             raise HTTPException(409, "Wait for the job to finish before deleting it")
         removed = sum(storage.delete_prefix(p) for p in (f"work/{job_id}/", f"clips/{job_id}/"))
         removed += storage.delete_prefix(job.video_key)
+        # The working copy on this computer also holds the video, audio and frames.
+        if pipeline.workdir(job_id).is_dir():
+            shutil.rmtree(pipeline.workdir(job_id))
         store.delete(job_id, job.recipe_id)
         return {"ok": True, "files_removed": removed}
 

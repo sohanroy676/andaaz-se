@@ -30,12 +30,18 @@ class Settings(BaseSettings):
     # Which backend each integration uses.
     storage: Literal["local", "s3"] = "local"
     db: Literal["local", "dynamodb"] = "local"
-    transcribe: Literal["aws", "gemini", "fixture"] = "fixture"
+    transcribe: Literal["aws", "gemini", "whisper", "fixture"] = "fixture"
     model: ModelName = "offline"
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     bedrock_model_id: str = "us.amazon.nova-2-lite-v1:0"
+    # Try Bedrock when Gemini fails. Off by default: it uses AWS credits or money.
+    nova_fallback: bool = False
+    # TRANSCRIBE=whisper runs on this computer: free, no quota, audio stays here.
+    whisper_model: str = "large-v3"
+    whisper_device: Literal["auto", "cuda", "cpu"] = "auto"
+    whisper_language: Literal["hi", "en"] = "hi"
     transcribe_vocab_hi: str = ""
     transcribe_vocab_en: str = ""
     # Recorded model replies for MODEL=replay (offline demo) and RECORD_DIR to save new ones.
@@ -51,7 +57,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
-    public_base_url: str = "http://127.0.0.1:8000"
+    # Empty: local media links are relative, so they work on any host name or port.
+    public_base_url: str = ""
 
 
 @lru_cache

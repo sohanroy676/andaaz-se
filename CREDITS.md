@@ -12,6 +12,9 @@ All application code in this repository was written for the hackathon after 17 D
 | [Uvicorn](https://github.com/encode/uvicorn) | BSD-3-Clause | ASGI server |
 | [Pydantic](https://github.com/pydantic/pydantic), pydantic-settings | MIT | Schemas and settings |
 | [NumPy](https://numpy.org) | BSD-3-Clause | Sharpness, motion and audio level scoring |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [CTranslate2](https://github.com/OpenNMT/CTranslate2) | MIT | Speech to text on this computer |
+| [Whisper](https://github.com/openai/whisper) `large-v3` model (downloaded on first use) | MIT | Speech recognition |
+| NVIDIA cuBLAS and cuDNN (pip packages, Windows) | NVIDIA proprietary | GPU support for Whisper |
 | [PyYAML](https://github.com/yaml/pyyaml) | MIT | Lexicon files |
 | [FFmpeg](https://ffmpeg.org) | LGPL-2.1+ / GPL (run as an external program, not linked) | Video and audio processing, clips, thumbnails |
 | pytest, ruff, mypy, httpx | MIT / MIT / MIT / BSD-3-Clause | Tests and checks |

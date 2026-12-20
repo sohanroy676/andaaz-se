@@ -8,6 +8,7 @@ uv run python -m andaaz.cli answer <recipe_id> qty-ghee right
 from __future__ import annotations
 
 import argparse
+import io
 import logging
 import sys
 import uuid
@@ -178,6 +179,10 @@ def _write(out: str, name: str, text: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # A piped Windows console defaults to cp1252, which cannot print Hindi.
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(prog="andaaz")
     sub = parser.add_subparsers(dest="cmd", required=True)

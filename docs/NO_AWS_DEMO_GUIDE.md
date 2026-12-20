@@ -1,13 +1,13 @@
 # Andaaz Se: demo without AWS (only a Gemini key)
 
-Use this before your AWS account is ready, or to show someone the app on any computer. Nothing here touches AWS: files and records are kept in a local folder (`backend/var/`), speech is turned into text by **Gemini**, and Gemini also looks at the frames.
+Use this before your AWS account is ready, or to show someone the app on any computer. Nothing here touches AWS: files and records are kept in a local folder (`backend/var/`), speech is turned into text by **Whisper on your computer**, and Gemini labels the sentences, looks at the frames and writes the wording.
 
 What you can and cannot do:
 
 | | No-AWS run | Final submission run |
 | --- | --- | --- |
 | Whole app: upload, Ask Dadi, recipe card, cook mode, Hindi toggle, serving scaler, baseline comparison, mini-eval | Yes | Yes |
-| Speech to text | Gemini (segment-level times, a bit less exact) | Amazon Transcribe (word-level times) |
+| Speech to text | Whisper on your computer (word-level times, no speaker labels) | Amazon Transcribe (word-level times, speaker labels) |
 | Storage and database | local folder | S3 and DynamoDB |
 | Private mode (Nova only) | **No** (needs AWS Bedrock) | Yes |
 | Counts as "built on AWS" for the hackathon | **No**: the submitted demo video must show AWS | Yes |
@@ -50,11 +50,13 @@ Open `.env` in any text editor and set **exactly these lines** (replace the key;
 ```
 STORAGE=local
 DB=local
-TRANSCRIBE=gemini
+TRANSCRIBE=whisper
 MODEL=gemini
+NOVA_FALLBACK=false
 GEMINI_API_KEY=PASTE_YOUR_KEY_HERE
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
+If your `.env` has a `PUBLIC_BASE_URL` line, delete it.
 No quotes, no spaces around `=`. `.env` is never committed to git. Do not post the key anywhere.
 
 Check the key works (optional but quick). macOS / Linux / Git Bash:
@@ -72,7 +74,7 @@ Leave this terminal open (it prints the log). In a second terminal check it:
 ```bash
 curl http://127.0.0.1:8000/api/health
 ```
-It should show `"model":"gemini","storage":"local","db":"local","transcribe":"gemini"`. Open **http://127.0.0.1:8000** in Chrome. To stop, press `Ctrl+C` in the first terminal. After editing `.env`, stop and start again.
+It should show `"model":"gemini","storage":"local","db":"local","transcribe":"whisper"`. Open **http://127.0.0.1:8000** in Chrome. To stop, press `Ctrl+C` in the first terminal. After editing `.env`, stop and start again.
 
 ---
 
@@ -135,18 +137,22 @@ It prints the three numbers for `WRITEUP.md`. Note in the writeup that this run 
 
 ---
 
-## What to expect from Gemini transcription
-- Times are per phrase (a few seconds each); words are spread evenly inside it. Frame choice is a little less exact than with Transcribe.
-- Devanagari and Roman mixing usually works; very noisy audio or a distant cook may lose words. Missing words become Ask Dadi questions, not guesses.
-- The audio is sent to Gemini as a small MP3. A 15-minute video is about 5 MB.
+## Speech to text with Whisper
+- Runs on your computer: free, no daily limit, and the audio is not sent anywhere. The first run downloads the model (about 3 GB).
+- Uses an NVIDIA GPU if there is one, otherwise the processor (much slower). Settings: `WHISPER_MODEL=large-v3`, `WHISPER_DEVICE=auto`, `WHISPER_LANGUAGE=hi`.
+- It does not say who is speaking, so questions from the person filming are picked out from the words.
+- To use Gemini for speech instead, set `TRANSCRIBE=gemini` (times are then only per phrase).
+
+## Gemini limits
+The free tier allows a limited number of requests a day; check yours at https://aistudio.google.com/rate-limit. One video takes about 8 to 15 or more. When the limit is reached, a recipe can still appear, built without the model: check the terminal for warnings before trusting it.
 
 ## Troubleshooting
 | Message or symptom | Fix |
 | --- | --- |
 | `ffmpeg` / `ffprobe` not found | Install ffmpeg (Step 0), open a **new** terminal |
 | `GEMINI_API_KEY is not set` | Key line missing or the file isn't named exactly `.env` in the repo root; restart the backend |
-| `Gemini transcription failed ... 429` | Free-tier limit; wait a minute and press Retry |
-| `Gemini heard no words` | Audio too quiet or silent; try a clearer recording |
+| `Whisper transcription failed` | Set `WHISPER_DEVICE=cpu` and restart, or update the NVIDIA driver |
+| `Whisper heard no words` | Audio too quiet or silent; try a clearer recording |
 | `Video is N min; the limit is 15 min` | Trim the video |
 | Page blank at http://127.0.0.1:8000 | Run `npm run build` in `frontend/` (Step 1) and restart the backend |
 | Port 8000 busy | Use `--port 8001` and open that address |

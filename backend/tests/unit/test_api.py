@@ -126,8 +126,11 @@ def test_full_flow(client: TestClient, demo_files: tuple[Path, Path]) -> None:
     listed = client.get("/api/recipes").json()
     assert listed[0]["id"] == job_id
 
+    workdir = client.app.state.pipeline.workdir(job_id)  # type: ignore[attr-defined]
+    assert workdir.is_dir()
     deleted = client.delete(f"/api/jobs/{job_id}").json()
     assert deleted["files_removed"] > 5
+    assert not workdir.exists(), "no copy of the video may stay on disk"
     assert client.get(f"/api/recipes/{job_id}").status_code == 404
 
 

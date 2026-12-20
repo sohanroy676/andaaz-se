@@ -5,6 +5,7 @@ vocabulary per language and speaker labels. AWS docs do not say whether speaker 
 work together with multi-language identification, so if the job is rejected for that we
 retry without them and let the labeller infer who is speaking.
 
+`TRANSCRIBE=whisper` runs Whisper on this computer and `TRANSCRIBE=gemini` asks Gemini.
 `TRANSCRIBE=fixture` reads a transcript JSON (Transcribe's own output format) instead.
 """
 
@@ -221,6 +222,29 @@ def transcribe_gemini(audio_path: Path, duration: float, settings: Settings) -> 
     return transcript
 
 
+def kitchen_words() -> str:
+    """The custom vocabulary, passed to Whisper as hints."""
+    folder = Path(__file__).resolve().parents[1] / "lexicon"
+    words: list[str] = []
+    for name in ("vocab-hi.txt", "vocab-en.txt"):
+        words += (folder / name).read_text("utf-8").split()
+    return " ".join(words)
+
+
+def transcribe_whisper(audio_path: Path, settings: Settings) -> Transcript:
+    """Word times, but no speaker labels: the labeller infers who is speaking."""
+    from andaaz.models import whisper_transcribe
+
+    lang = _LANG[settings.whisper_language]
+    words = [
+        Word(text=w.text, start=w.start, end=w.end, confidence=w.probability, lang=lang)
+        for w in whisper_transcribe(settings, audio_path, kitchen_words())
+    ]
+    if not words:
+        raise TranscribeError("Whisper heard no words; is the cook audible?")
+    return Transcript(words=words, languages=[lang], speaker_labels=False)
+
+
 def transcribe(
     audio_path: Path,
     job_id: str,
@@ -238,6 +262,8 @@ def transcribe(
         if path is None or not path.is_file():
             raise TranscribeError("TRANSCRIBE=fixture but no transcript fixture was given")
         return load_fixture(path)
+    if settings.transcribe == "whisper":
+        return transcribe_whisper(audio_path, settings)
     if settings.transcribe == "gemini":
         if private_mode:
             raise TranscribeError(

@@ -11,6 +11,8 @@
 
 - 2026-12-20: `docs/SETUP_GUIDE.md`, `docs/DEMO_RUN_GUIDE.md`, `docs/NO_AWS_DEMO_GUIDE.md`; `TRANSCRIBE=gemini` (segment-level Gemini speech to text for runs without AWS; refused in Private mode)
 
+- 2026-12-20: local no-AWS run: `TRANSCRIBE=whisper` (faster-whisper), Bedrock fallback off unless `NOVA_FALLBACK=true`, default Gemini model `gemini-3.5-flash-lite`, Windows path, upload URL and CLI encoding fixes, delete removes local copies. `.env.example` not yet updated.
+
 ## In progress
 Nothing in code. Waiting on the user's machine for real runs.
 

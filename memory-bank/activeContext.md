@@ -15,6 +15,8 @@ All code for 0.1.0 to 0.3.0 and the 1.0.0 docs is on `main` (2026-12-19 night). 
 - Licence MIT. Python package `backend/andaaz/`. Region us-east-1; Nova profile `us.amazon.nova-2-lite-v1:0`.
 - Branches feat/fix/chore/docs merged to main after tests (user said not to wait for review).
 
+- 2026-12-20: build and check the non-AWS app first (Whisper + Gemini free tier), add AWS afterwards. Whisper and Gemini not yet tried on a real cooking video.
+
 ## Open questions
 - Speaker labels with multi-language ID: code retries without them if rejected; confirm on the first real run.
 - Gemini free-tier video limits; Nova 2 Lite quality on Indian cooking video: untested.

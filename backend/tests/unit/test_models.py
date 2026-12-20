@@ -28,7 +28,7 @@ def test_private_mode_never_builds_gemini(monkeypatch: pytest.MonkeyPatch) -> No
     assert built == ["nova"]
     built.clear()
     models.get_model(settings, private_mode=False)
-    assert built == ["gemini", "nova"]
+    assert built == ["gemini"], "no AWS fallback unless NOVA_FALLBACK=true"
 
 
 def test_gemini_client_refuses_private_jobs() -> None:
@@ -71,3 +71,11 @@ def test_record_then_replay(tmp_path: Path) -> None:
     assert ReplayModel(tmp_path).structured("vision:step1", "p", ChatReply).answer == "hi"
     with pytest.raises(ModelUnavailable):
         ReplayModel(tmp_path).structured("vision:step2", "p", ChatReply)
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_gemini_falls_back_to_aws_only_when_asked(enabled: bool) -> None:
+    settings = Settings(model="gemini", gemini_api_key="test-not-a-key", nova_fallback=enabled)
+    client = models.get_model(settings, private_mode=False)
+    assert isinstance(client, models.ModelRouter)
+    assert (client.fallback is not None) == enabled

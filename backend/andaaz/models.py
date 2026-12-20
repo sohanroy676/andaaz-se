@@ -1,6 +1,7 @@
 """The only place that talks to language and vision models.
 
-`MODEL=gemini|nova|offline|replay`. Private mode always gets Nova (Bedrock) and can never
+`MODEL=gemini|nova|offline|replay`. `NOVA_FALLBACK=true` lets Gemini fall back to Bedrock.
+ Private mode always gets Nova (Bedrock) and can never
 reach Gemini: `get_model` does not build a Gemini client then, and the Gemini client
 refuses to run for a private job as a second guard.
 
@@ -11,9 +12,12 @@ Stages call `structured(task, prompt, OutputModel, media)`; `task` names the cal
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import logging
+import os
 import re
+import sys
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
@@ -271,6 +275,67 @@ def gemini_transcribe(
     raise ModelError(f"Gemini transcription failed: {last}") from last
 
 
+@dataclass(frozen=True)
+class HeardWord:
+    text: str
+    start: float
+    end: float
+    probability: float
+
+
+def _add_nvidia_dlls() -> None:
+    """On Windows the CUDA libraries installed by pip must be put on the DLL search path."""
+    if sys.platform != "win32":
+        return
+    for name in ("cublas", "cudnn"):
+        try:
+            spec = importlib.util.find_spec(f"nvidia.{name}")
+        except ModuleNotFoundError:
+            continue
+        for location in (spec and spec.submodule_search_locations) or []:
+            folder = Path(location) / "bin"
+            if folder.is_dir():
+                os.add_dll_directory(str(folder))
+                os.environ["PATH"] = f"{folder}{os.pathsep}{os.environ.get('PATH', '')}"
+
+
+def whisper_transcribe(settings: Settings, audio: Path, hotwords: str) -> list[HeardWord]:
+    """Speech to text with Whisper on this computer. Nothing is sent anywhere, so it is
+    allowed in Private mode. The first run downloads the model."""
+    _add_nvidia_dlls()
+    from faster_whisper import WhisperModel
+
+    device = settings.whisper_device
+    devices = ["cuda", "cpu"] if device == "auto" else [device]
+    last: Exception | None = None
+    for name in devices:
+        try:
+            model = WhisperModel(
+                settings.whisper_model,
+                device=name,
+                compute_type="int8_float16" if name == "cuda" else "int8",
+            )
+            segments, _ = model.transcribe(
+                str(audio),
+                language=settings.whisper_language,
+                hotwords=hotwords or None,
+                word_timestamps=True,
+                vad_filter=True,
+                condition_on_previous_text=False,
+            )
+            # `segments` is lazy: missing GPU libraries only fail while it is read.
+            return [
+                HeardWord(w.word.strip(), w.start, w.end, w.probability)
+                for segment in segments
+                for w in segment.words or []
+                if w.word.strip()
+            ]
+        except Exception as exc:  # CUDA and download errors vary; try the next device
+            last = exc
+            log.warning("Whisper failed on %s: %s", name, exc)
+    raise ModelError(f"Whisper transcription failed: {last}") from last
+
+
 def get_model(settings: Settings, *, private_mode: bool) -> ModelClient:
     """Build the model for one job. Private mode never builds a Gemini client."""
     client: ModelClient
@@ -283,7 +348,9 @@ def get_model(settings: Settings, *, private_mode: bool) -> ModelClient:
     else:
         client = ModelRouter(
             StrandsModel("gemini", settings, private_mode=False),
-            fallback=StrandsModel("nova", settings, private_mode=False),
+            fallback=StrandsModel("nova", settings, private_mode=False)
+            if settings.nova_fallback
+            else None,
         )
     if settings.record_dir:
         client = RecordingModel(client, Path(settings.record_dir))

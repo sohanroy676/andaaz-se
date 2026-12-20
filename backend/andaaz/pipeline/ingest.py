@@ -30,12 +30,13 @@ class IngestError(Exception):
     pass
 
 
-def run_ffmpeg(args: list[str], *, capture_stdout: bool = False) -> bytes:
+def run_ffmpeg(args: list[str], *, capture_stdout: bool = False, cwd: Path | None = None) -> bytes:
     """Run ffmpeg with an argument list (never a shell string)."""
     proc = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", *args],
         capture_output=True,
         check=False,
+        cwd=cwd,
     )
     if proc.returncode != 0:
         tail = proc.stderr.decode("utf-8", "replace")[-400:]
@@ -113,17 +114,20 @@ def frame_stats(video: Path) -> list[FrameStat]:
 def scene_changes(video: Path, workdir: Path) -> list[tuple[float, float]]:
     """(time, scene score) for every frame whose scene score is above the threshold."""
     meta = workdir / "scenes.txt"
+    # ffmpeg reads ":" in a filter option as a separator, so a Windows drive path cannot be
+    # passed to the filter: run inside the work folder and give it the bare file name.
     run_ffmpeg(
         [
             "-i",
-            str(video),
+            str(video.resolve()),
             "-an",
             "-vf",
-            f"select='gt(scene,{SCENE_THRESHOLD})',metadata=print:file={meta.as_posix()}",
+            f"select='gt(scene,{SCENE_THRESHOLD})',metadata=print:file={meta.name}",
             "-f",
             "null",
             "-",
-        ]
+        ],
+        cwd=workdir,
     )
     return parse_scene_metadata(meta.read_text("utf-8") if meta.exists() else "")
 

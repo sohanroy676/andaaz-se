@@ -154,6 +154,7 @@ STORAGE=s3
 DB=dynamodb
 TRANSCRIBE=aws
 MODEL=gemini                # or nova if Gemini is unavailable
+NOVA_FALLBACK=true          # use Bedrock when Gemini fails
 AWS_REGION=us-east-1
 S3_BUCKET=<BucketName from Part 3>
 TRANSCRIBE_VOCAB_HI=andaaz-hi
