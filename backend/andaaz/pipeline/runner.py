@@ -125,7 +125,13 @@ class Pipeline:
             if tx is None:
                 fx = fixture or self._job_fixture(job_id, work)
                 tx = transcribe.transcribe(
-                    Path(media.audio_path), job_id, self.settings, self.storage, fixture=fx
+                    Path(media.audio_path),
+                    job_id,
+                    self.settings,
+                    self.storage,
+                    fixture=fx,
+                    private_mode=job.private_mode,
+                    duration=media.duration,
                 )
                 self._save(job_id, stage, tx)
 

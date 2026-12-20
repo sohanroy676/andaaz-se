@@ -123,3 +123,49 @@ def test_fixture_mode_without_fixture_fails(tmp_path: Path) -> None:
             Settings(transcribe="fixture"),
             LocalStorage(tmp_path, "http://x"),
         )
+
+
+def test_parse_clock() -> None:
+    assert tx.parse_clock("01:23") == 83
+    assert tx.parse_clock("1:02:03") == 3723
+    assert tx.parse_clock("83.5") == 83.5
+    assert tx.parse_clock("12s") == 12
+    with pytest.raises(ValueError):
+        tx.parse_clock("soon")
+
+
+def seg(start: str, end: str, text: str, speaker: str = "cook") -> dict[str, Any]:
+    return {"start": start, "end": end, "text": text, "speaker": speaker, "language": "mixed"}
+
+
+def test_segments_become_words_without_overlap_or_overrun() -> None:
+    segments = tx.SpokenSegments.model_validate(
+        {
+            "segments": [
+                seg("00:10", "00:20", "ab thoda sa ghee daalo"),  # ends after the next one starts
+                seg("00:12", "00:14", "kitna?", "filmer"),
+                seg("bad", "00:30", "skipped"),
+                seg("00:58", "00:50", "end before start"),  # clamped to audio length
+                seg("00:20", "00:25", "   "),
+            ]
+        }
+    )
+    t = tx.segments_to_transcript(segments, duration=60)
+    texts = [w.text for w in t.words]
+    assert texts[:5] == ["ab", "thoda", "sa", "ghee", "daalo"] and "skipped" not in texts
+    first = [w for w in t.words if w.speaker == "spk_0"][:5]
+    assert first[-1].end <= 12, "first segment is cut at the next segment's start"
+    assert all(0 <= w.start < w.end <= 60 for w in t.words)
+    assert {w.speaker for w in t.words} == {"spk_0", "spk_1"}
+    assert t.languages == [] and t.speaker_labels
+
+
+def test_gemini_transcription_is_refused_in_private_mode(tmp_path: Path) -> None:
+    with pytest.raises(tx.TranscribeError, match="Private mode"):
+        tx.transcribe(
+            tmp_path / "a.wav",
+            "j",
+            Settings(transcribe="gemini"),
+            LocalStorage(tmp_path, "http://x"),
+            private_mode=True,
+        )

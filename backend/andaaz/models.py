@@ -23,6 +23,7 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel
 
+from andaaz.schemas import SpokenSegments
 from andaaz.settings import Settings
 
 log = logging.getLogger(__name__)
@@ -233,6 +234,41 @@ class ModelRouter(ModelClient):
                     if attempt < self.retries:
                         self.sleep(self.backoff_s * 2**attempt)
         raise ModelError(f"all models failed on {task}: {last}") from last
+
+
+def gemini_transcribe(
+    settings: Settings, audio: bytes, mime: str, prompt: str, *, private_mode: bool
+) -> SpokenSegments:
+    """Speech to text with Gemini (audio understanding). Used only when TRANSCRIBE=gemini.
+
+    Never for a private job: audio must not reach Gemini in Private mode.
+    """
+    if private_mode:
+        raise PermissionError("Private mode must never send audio to Gemini")
+    if not settings.gemini_api_key:
+        raise ModelError("GEMINI_API_KEY is not set")
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=settings.gemini_api_key)
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model=settings.gemini_model,
+                contents=[types.Part.from_bytes(data=audio, mime_type=mime), prompt],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=SpokenSegments,
+                    temperature=0.0,
+                ),
+            )
+            return SpokenSegments.model_validate_json(response.text or "{}")
+        except Exception as exc:  # network, quota and parse errors all retry the same way
+            last = exc
+            log.warning("Gemini transcription attempt %d failed: %s", attempt, exc)
+            time.sleep(2.0 * 2**attempt)
+    raise ModelError(f"Gemini transcription failed: {last}") from last
 
 
 def get_model(settings: Settings, *, private_mode: bool) -> ModelClient:

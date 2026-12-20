@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     # Which backend each integration uses.
     storage: Literal["local", "s3"] = "local"
     db: Literal["local", "dynamodb"] = "local"
-    transcribe: Literal["aws", "fixture"] = "fixture"
+    transcribe: Literal["aws", "gemini", "fixture"] = "fixture"
     model: ModelName = "offline"
 
     gemini_api_key: str = ""

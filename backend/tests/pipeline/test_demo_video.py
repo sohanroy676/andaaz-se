@@ -158,3 +158,47 @@ def test_silent_or_too_long_videos_are_rejected(
     job = create_local_job(p, video, JobMeta(consent=True))
     with pytest.raises(PipelineError, match="limit"):
         p.run(job.job_id, fixture=transcript)
+
+
+def test_gemini_transcription_end_to_end(
+    tmp_path: Path, demo_files: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TRANSCRIBE=gemini (no AWS): segment-level times from a model still give a full recipe."""
+    from andaaz.demo import SCRIPT
+    from andaaz.schemas import SpokenSegments
+
+    def fmt(t: float) -> str:
+        return f"{int(t) // 60:02d}:{int(t) % 60:02d}"
+
+    segments = SpokenSegments.model_validate(
+        {
+            "segments": [
+                {
+                    "start": fmt(start),
+                    "end": fmt(start + 5),
+                    "speaker": "cook" if spk == "spk_0" else "filmer",
+                    "language": "mixed",
+                    "text": text,
+                }
+                for start, spk, _, text in SCRIPT
+            ]
+        }
+    )
+    sent: list[bool] = []
+
+    def fake(
+        settings: Settings, audio: bytes, mime: str, prompt: str, *, private_mode: bool
+    ) -> Any:
+        sent.append(private_mode)
+        assert audio[:3] in (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2") and mime == "audio/mp3"
+        return segments
+
+    monkeypatch.setattr(models, "gemini_transcribe", fake)
+    p = make_pipeline(tmp_path, FakeModel(), transcribe="gemini")
+    video, _ = demo_files
+    job = create_local_job(p, video, JobMeta(consent=True))
+    recipe = p.run(job.job_id)  # no fixture: the transcript comes from "Gemini"
+    assert sent == [False]
+    names = [i.name for i in recipe.ingredients]
+    assert {"ghee", "carrot", "milk", "sugar"} <= set(names)
+    assert len(recipe.steps) >= 4

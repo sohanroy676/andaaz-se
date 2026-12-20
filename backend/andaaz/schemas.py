@@ -87,6 +87,20 @@ class Transcript(BaseModel):
     speaker_labels: bool = False
 
 
+class SpokenSegment(BaseModel):
+    """One stretch of speech as heard by a model (used when Amazon Transcribe is not available)."""
+
+    start: str = Field(description="Start time as MM:SS (or HH:MM:SS)")
+    end: str = Field(description="End time as MM:SS (or HH:MM:SS)")
+    speaker: Literal["cook", "filmer"] = "cook"
+    language: Literal["hi", "en", "mixed"] = "mixed"
+    text: str = Field(description="Exactly what was said, Hindi in Devanagari, English in Roman")
+
+
+class SpokenSegments(BaseModel):
+    segments: list[SpokenSegment] = Field(default_factory=list)
+
+
 # ---------- utterances ----------
 
 

@@ -9,6 +9,8 @@
 - 0.3.0/1.0.0 files — 2026-12-19: `evaluation.py` + `eval/` (baseline vs ours, mini-eval from labels), `backend/template.yaml` (bucket, tables, $5 budget), `amplify.yml`, `docs/SETUP_GUIDE.md` and `docs/DEMO_RUN_GUIDE.md`, WRITEUP, CREDITS, AI_TOOLS, LICENSE (MIT)
 - Tests: backend 109 (unit, pipeline on generated video, API, privacy), frontend 9 component tests; ruff, mypy strict, oxlint, build all pass
 
+- 2026-12-20: `docs/SETUP_GUIDE.md`, `docs/DEMO_RUN_GUIDE.md`, `docs/NO_AWS_DEMO_GUIDE.md`; `TRANSCRIBE=gemini` (segment-level Gemini speech to text for runs without AWS; refused in Private mode)
+
 ## In progress
 Nothing in code. Waiting on the user's machine for real runs.
 

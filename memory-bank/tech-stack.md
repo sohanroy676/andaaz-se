@@ -19,7 +19,7 @@
 - Frontend tests: `npm test` (Vitest)
 
 ## Environment
-Names are in `.env.example`. Switches: `STORAGE=local|s3`, `DB=local|dynamodb`, `TRANSCRIBE=fixture|aws`, `MODEL=offline|replay|gemini|nova` (defaults offline). Others: `AWS_REGION`, `S3_BUCKET`, `DDB_*_TABLE`, `MODEL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `BEDROCK_MODEL_ID`, `GROQ_API_KEY`, `MAX_VISION_CALLS`, `MAX_VIDEO_MINUTES`. AWS credentials come from the default boto3 chain, never from the repo.
+Names are in `.env.example`. Switches: `STORAGE=local|s3`, `DB=local|dynamodb`, `TRANSCRIBE=fixture|aws|gemini`, `MODEL=offline|replay|gemini|nova` (defaults offline). Others: `AWS_REGION`, `S3_BUCKET`, `DDB_*_TABLE`, `MODEL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `BEDROCK_MODEL_ID`, `GROQ_API_KEY`, `MAX_VISION_CALLS`, `MAX_VIDEO_MINUTES`. AWS credentials come from the default boto3 chain, never from the repo.
 
 ## Cost and limits (checked 2026-12-19)
 - AWS Free plan: up to $200 credits, 6 months. Transcribe about $0.024/min. Set a $5 AWS Budgets alert on day one.
