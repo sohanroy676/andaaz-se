@@ -1,14 +1,18 @@
 import Cookbook from './pages/Cookbook'
 import Home from './pages/Home'
 import Processing from './pages/Processing'
-import RecipePage from './pages/RecipePage'
+import Prototype from './prototype/Prototype'
 import { useRoute } from './router'
 
 export default function App() {
-  const [page, id, sub] = useRoute()
+  const [page, id] = useRoute()
+  const wide = page === 'recipe' || page === 'prototype'
   let body
   if (page === 'job' && id) body = <Processing jobId={id} />
-  else if (page === 'recipe' && id) body = <RecipePage key={id} id={id} tab={sub === 'ask' ? 'ask' : 'card'} />
+  // UI prototype: the recipe page is the video + slideshow screen, on mock data for now.
+  // The previous page is kept in pages/RecipePage.tsx for wiring real recipes back in.
+  else if (page === 'recipe' && id) body = <Prototype key={id} start="results" />
+  else if (page === 'prototype') body = <Prototype />
   else if (page === 'cookbook') body = <Cookbook />
   else body = <Home />
   return (
@@ -24,7 +28,7 @@ export default function App() {
           </a>
         </div>
       </header>
-      <main className={`mx-auto px-4 py-6 ${page === 'recipe' ? 'max-w-6xl' : 'max-w-3xl'}`}>{body}</main>
+      <main className={wide ? '' : 'mx-auto max-w-3xl px-4 py-6'}>{body}</main>
       <footer className="pb-8 text-center text-xs text-stone-500">
         Built with Strands Agents, the open-source agent framework from AWS.
       </footer>

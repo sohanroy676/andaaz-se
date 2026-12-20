@@ -1,0 +1,105 @@
+/* Animations for the slideshow prototype. Everything respects prefers-reduced-motion. */
+
+@keyframes pt-slide-in {
+  from { opacity: 0; transform: translateX(48px) scale(0.98); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes pt-slide-in-back {
+  from { opacity: 0; transform: translateX(-48px) scale(0.98); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes pt-slide-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-60px) scale(0.96); filter: blur(4px); }
+}
+@keyframes pt-slide-out-back {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(60px) scale(0.96); filter: blur(4px); }
+}
+@keyframes pt-word {
+  from { opacity: 0; transform: translateY(0.6em) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pt-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pt-rise {
+  0% { opacity: 0; transform: translate(-50%, 20px) scale(0.5); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  25% { transform: translate(-50%, -6px) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -110px) scale(0.9); }
+}
+@keyframes pt-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.12) scaleX(0.94); }
+}
+@keyframes pt-steam {
+  0% { opacity: 0; transform: translateY(8px); }
+  40% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+@keyframes pt-fall {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(66px); }
+}
+@keyframes pt-stir {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(12deg); }
+}
+@keyframes pt-bubble {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.25); }
+}
+@keyframes pt-pour {
+  0% { stroke-dasharray: 0 80; }
+  100% { stroke-dasharray: 80 0; }
+}
+@keyframes pt-sparkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes pt-spin { to { transform: rotate(360deg); } }
+@keyframes pt-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes pt-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.pt-slide-in { animation: pt-slide-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pt-slide-in-back { animation: pt-slide-in-back 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pt-slide-out { animation: pt-slide-out 0.4s ease-in both; }
+.pt-slide-out-back { animation: pt-slide-out-back 0.4s ease-in both; }
+.pt-word { display: inline-block; animation: pt-word 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pt-pop { animation: pt-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pt-rise { animation: pt-rise 2.6s ease-out forwards; }
+.pt-flicker { animation: pt-flicker 0.6s ease-in-out infinite; }
+.pt-steam { animation: pt-steam 2.2s ease-in-out infinite; }
+.pt-fall { animation: pt-fall 1.6s ease-in infinite; }
+.pt-stir { animation: pt-stir 1.8s ease-in-out infinite; }
+.pt-bubble { animation: pt-bubble 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pt-pour { animation: pt-pour 1.2s ease-out infinite; }
+.pt-sparkle { animation: pt-sparkle 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pt-spin { animation: pt-spin 1s linear infinite; }
+.pt-float { animation: pt-float 3s ease-in-out infinite; }
+.pt-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  background-size: 200% 100%;
+  animation: pt-shimmer 1.6s linear infinite;
+}
+
+.pt-grain {
+  background-image: radial-gradient(rgba(120, 53, 15, 0.06) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='pt-'] { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
