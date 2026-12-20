@@ -6,7 +6,7 @@
 - Landscape and problem research (`docs/research.md`) — 2026-12-19
 - Backend (0.1.0 + 0.2.0) — 2026-12-19: `backend/andaaz/` settings, schemas, models (Strands; offline/replay/gemini/nova; Private mode never builds Gemini), storage (local HMAC-signed or S3 presigned), db (local JSON or DynamoDB), pipeline stages ingest, transcribe, utterances, timeline, windows, vision, agent (deterministic amounts + LLM wording, ADR 0004), validate, clips, revise (Ask Dadi), runner (stage outputs in `work/{job}/`, resumable), API (`api.py`), CLI (`cli.py`: run, demo, answer, baseline, score), synthetic demo (`demo/`)
 - Frontend — 2026-12-19: Vite + React 19 + Tailwind 4; Home/upload with consent and Private mode, Processing with retry, Ask Dadi, recipe card (badges, ranges, tap-to-jump, Start/Done + clip, Meanwhile, scaler with spice warning, Hindi toggle), cook mode (timer, read-aloud, grounded chat), cookbook, WhatsApp share, delete. Checked in Chromium on the demo flow.
-- 0.3.0/1.0.0 files — 2026-12-19: `evaluation.py` + `eval/` (baseline vs ours, mini-eval from labels), `backend/template.yaml` (bucket, tables, $5 budget), `amplify.yml`, `docs/aws-setup.md`, WRITEUP, CREDITS, AI_TOOLS, LICENSE (MIT)
+- 0.3.0/1.0.0 files — 2026-12-19: `evaluation.py` + `eval/` (baseline vs ours, mini-eval from labels), `backend/template.yaml` (bucket, tables, $5 budget), `amplify.yml`, `docs/SETUP_GUIDE.md` and `docs/DEMO_RUN_GUIDE.md`, WRITEUP, CREDITS, AI_TOOLS, LICENSE (MIT)
 - Tests: backend 109 (unit, pipeline on generated video, API, privacy), frontend 9 component tests; ruff, mypy strict, oxlint, build all pass
 
 ## In progress

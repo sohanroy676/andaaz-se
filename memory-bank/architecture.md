@@ -23,7 +23,7 @@ andaaz-se/
         clips.py        # 4 s cue clips and before/done thumbnails
         revise.py       # Ask Dadi answers (deterministic)
         runner.py       # runs stages, saves each output under work/{job}/, resumes
-      lexicon/          # units, ingredients, triggers, safety YAML + vocab.txt (Devanagari and Roman)
+      lexicon/          # units, ingredients, triggers, safety YAML + vocab-hi.txt (Devanagari) and vocab-en.txt (Roman)
       prompts/          # utterances.md, vision_step.md, recipe.md
     tests/{unit,pipeline,fixtures}/
     template.yaml       # CloudFormation: private bucket, Jobs/Recipes tables, $5 budget

@@ -1,5 +1,6 @@
 # AWS Amplify Hosting build spec (monorepo: the web app lives in frontend/).
-# Set VITE_API_BASE in the Amplify console to the backend URL (local tunnel or Lambda Function URL).
+# In the Amplify console set VITE_API_BASE (https backend URL) and AMPLIFY_MONOREPO_APP_ROOT=frontend.
+# See docs/SETUP_GUIDE.md part 8.
 version: 1
 applications:
   - appRoot: frontend

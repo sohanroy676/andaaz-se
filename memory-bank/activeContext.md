@@ -22,4 +22,4 @@ All code for 0.1.0 to 0.3.0 and the 1.0.0 docs is on `main` (2026-12-19 night). 
 - Real mini-eval numbers for WRITEUP.md.
 
 ## Next step
-User: follow `docs/aws-setup.md`, run two consented videos with `RECORD_DIR`, fill `eval/labels/`, run `cli baseline` and `cli score`, put numbers in WRITEUP.md, deploy Amplify, record the demo (show S3, Transcribe, DynamoDB, Bedrock Private mode).
+User: follow `docs/SETUP_GUIDE.md` and `docs/DEMO_RUN_GUIDE.md`, run two consented videos with `RECORD_DIR`, fill `eval/labels/`, run `cli baseline` and `cli score`, put numbers in WRITEUP.md, deploy Amplify, record the demo (show S3, Transcribe, DynamoDB, Bedrock Private mode).

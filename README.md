@@ -37,7 +37,7 @@ uv run uvicorn andaaz.api:app --reload    # API on :8000 (also serves frontend/d
 cd frontend && npm ci && npm run dev      # http://localhost:5173, then "Try the demo video"
 ```
 
-Real runs: copy `.env.example` to `.env` and switch integrations on (`STORAGE=s3`, `DB=dynamodb`, `TRANSCRIBE=aws`, `MODEL=gemini` or `nova`). Step by step, including the CloudFormation stack for the bucket, tables and the $5 budget alert: [docs/aws-setup.md](docs/aws-setup.md).
+Real runs: copy `.env.example` to `.env` and switch integrations on (`STORAGE=s3`, `DB=dynamodb`, `TRANSCRIBE=aws`, `MODEL=gemini` or `nova`). Full setup (AWS, Bedrock, Transcribe, Gemini, Amplify): [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md). Smoke run, real run and demo recording: [docs/DEMO_RUN_GUIDE.md](docs/DEMO_RUN_GUIDE.md).
 
 Process your own video from the command line:
 ```bash
