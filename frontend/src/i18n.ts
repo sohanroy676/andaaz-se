@@ -13,6 +13,8 @@ const STRINGS = {
   minutes: { en: 'min', hi: 'मिनट' },
   start: { en: 'Start', hi: 'शुरू' },
   done: { en: 'Done', hi: 'तैयार' },
+  follow: { en: 'Follow video', hi: 'वीडियो के साथ चलें' },
+  step: { en: 'Step', hi: 'स्टेप' },
   askDadi: { en: 'Ask Dadi', hi: 'दादी से पूछें' },
   cookMode: { en: 'Cook mode', hi: 'पकाना शुरू करें' },
   safety: { en: 'Safety', hi: 'सावधानी' },

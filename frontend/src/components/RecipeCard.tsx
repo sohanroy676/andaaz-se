@@ -42,16 +42,24 @@ function IngredientRow(props: { ing: Ingredient; factor: number; lang: Lang; onJ
   )
 }
 
-export function StepCard(props: { step: RecipeStep; lang: Lang; onJump: (t: number) => void }) {
+export function StepCard(props: { step: RecipeStep; lang: Lang; active?: boolean; onJump: (t: number) => void }) {
   const { step: s, lang } = props
   const t = useT()
   const [playing, setPlaying] = useState(false)
   return (
-    <li className={`card space-y-3 ${s.track === 'meanwhile' ? 'ml-6 border-l-4 border-haldi-500' : ''}`}>
+    <li
+      id={`step-${s.n}`}
+      aria-current={props.active ? 'step' : undefined}
+      className={`card scroll-mt-[55vh] space-y-3 lg:scroll-mt-4 ${s.track === 'meanwhile' ? 'ml-6 border-l-4 border-haldi-500' : ''} ${props.active ? 'outline-4 outline-haldi-500' : ''}`}
+    >
       <div className="flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-haldi-700 font-bold text-white">
+        <button
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-haldi-700 font-bold text-white"
+          aria-label={`Play step ${s.n}`}
+          onClick={() => props.onJump(s.start)}
+        >
           {s.n}
-        </span>
+        </button>
         {s.track === 'meanwhile' && (
           <span className="rounded-full bg-haldi-200 px-2 text-xs font-semibold">{t('meanwhile')}</span>
         )}
@@ -125,6 +133,7 @@ export default function RecipeCard(props: {
   recipe: Recipe
   lang: Lang
   servings: number
+  activeSteps?: number[]
   onJump: (t: number) => void
 }) {
   const { recipe: r, lang } = props
@@ -158,7 +167,7 @@ export default function RecipeCard(props: {
         <h2 className="mb-2 text-lg font-bold">{t('steps')}</h2>
         <ol className="space-y-4">
           {r.steps.map((s) => (
-            <StepCard key={s.n} step={s} lang={lang} onJump={props.onJump} />
+            <StepCard key={s.n} step={s} lang={lang} active={props.activeSteps?.includes(s.n)} onJump={props.onJump} />
           ))}
         </ol>
       </section>

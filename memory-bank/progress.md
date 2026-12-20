@@ -15,6 +15,8 @@
 
 - 2026-12-20: Strands highlighted in UI, logs, README and writeup; Private mode offered only when Bedrock is in use.
 
+- 2026-12-20: synced view (video beside recipe, word captions, current step); fixed a Windows race that could fail or hang a job while the page polled it.
+
 ## In progress
 Nothing in code. Waiting on the user's machine for real runs.
 

@@ -15,6 +15,7 @@ Upload a phone video of someone cooking and talking. Andaaz Se returns a recipe 
 - **"It should look like this."** Every step has a Start and Done picture pair and a 4-second looping clip of the done state, even when "jab tak golden brown" was said minutes before it happened.
 - **Ask Dadi.** Anything uncertain becomes one of at most six questions, each with the frame from the video. One tap ("less", "about right", "more") or a typed answer ("do chammach") updates the recipe at once.
 - **Cook mode.** One step at a time, timers from the real elapsed time, read-aloud in Hindi or English, and a "kaise pata chalega?" helper grounded only in this recipe and transcript.
+- **Watch and follow.** The recipe sits beside the video, the spoken words light up as they are said, and the current step follows along.
 - Hindi/English toggle, a serving scaler that warns that spices and times do not scale linearly, safety notes (hot ghee, pressure cookers, milk boiling over), a family cookbook, WhatsApp share and a delete button that removes the video and every clip.
 
 ## How it works

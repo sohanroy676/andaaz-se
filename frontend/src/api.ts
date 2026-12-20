@@ -91,6 +91,13 @@ export interface Recipe {
   language_codes: string[]
 }
 
+export interface Phrase {
+  start: number
+  end: number
+  text: string
+  words: { start: number; end: number; text: string }[]
+}
+
 export interface Job {
   job_id: string
   stage: string
@@ -172,6 +179,7 @@ export const api = {
   job: (id: string) => call<Job>(`/api/jobs/${id}`),
   deleteJob: (id: string) => call<{ ok: boolean }>(`/api/jobs/${id}`, { method: 'DELETE' }),
   recipe: (id: string) => call<Recipe>(`/api/recipes/${id}`),
+  transcript: (id: string) => call<Phrase[]>(`/api/recipes/${id}/transcript`),
   recipes: () => call<RecipeSummary[]>('/api/recipes'),
   answer: (id: string, questionId: string, choice: Choice, text?: string) =>
     call<Recipe>(`/api/recipes/${id}/answers`, {

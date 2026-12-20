@@ -24,7 +24,7 @@ export default function App() {
           </a>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">{body}</main>
+      <main className={`mx-auto px-4 py-6 ${page === 'recipe' ? 'max-w-6xl' : 'max-w-3xl'}`}>{body}</main>
       <footer className="pb-8 text-center text-xs text-stone-500">
         Built with Strands Agents, the open-source agent framework from AWS.
       </footer>

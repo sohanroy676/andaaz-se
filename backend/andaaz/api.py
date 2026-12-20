@@ -314,6 +314,25 @@ def create_app(
     def recipe(recipe_id: str) -> dict[str, Any]:
         return presign_recipe(get_recipe(recipe_id), storage)
 
+    @app.get("/api/recipes/{recipe_id}/transcript")
+    def said(recipe_id: str) -> list[dict[str, Any]]:
+        """What was said and when, for the captions beside the video."""
+        get_recipe(recipe_id)
+        words = pipeline.words_for(recipe_id)
+        return [
+            {
+                "start": u.start,
+                "end": u.end,
+                "text": u.text,
+                "words": [
+                    {"start": w.start, "end": w.end, "text": w.text}
+                    for w in words
+                    if u.start <= w.start < u.end
+                ],
+            }
+            for u in pipeline.labeled_for(recipe_id)
+        ]
+
     @app.post("/api/recipes/{recipe_id}/answers")
     def answers(recipe_id: str, batch: AnswerBatch) -> dict[str, Any]:
         get_recipe(recipe_id)

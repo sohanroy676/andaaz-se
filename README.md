@@ -8,6 +8,7 @@ Built for the WeMakeDevs AWS Winter hackathon (idea: "Andaaz Se"). Status: featu
 - **Honest amounts.** "Thoda sa" becomes a range (for example 30 to 45 ml) with the cook's own words, a frame from the video and a badge: said, seen or inferred. No fake precision.
 - **Look-for clips.** Every step has a looping clip of the finished state and a Start to Done picture pair, even when "until golden brown" was said minutes before it happened.
 - **Ask Dadi.** Anything uncertain becomes one of at most six short questions, each with the video frame. Answer by tap or text and the recipe updates.
+- **Watch and follow.** The recipe sits beside the video: what is being said lights up word by word and the current step follows along.
 - **Cook mode.** One step at a time with timers, read-aloud and Hindi or English text.
 
 It is not a nutrition tool, a live-cooking assistant or a public recipe site. It works on videos made with the cook's consent.

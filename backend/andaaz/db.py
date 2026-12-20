@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from abc import ABC, abstractmethod
 from decimal import Decimal
 from pathlib import Path
@@ -48,25 +49,40 @@ class LocalStore(Store):
         with self.lock:
             tmp = path.with_suffix(".tmp")
             tmp.write_text(text, encoding="utf-8")
-            tmp.replace(path)
+            # Windows refuses to replace a file that is open, for example by a virus scanner
+            # or a second process, so try again for a moment.
+            for attempt in range(20):
+                try:
+                    tmp.replace(path)
+                    return
+                except PermissionError:
+                    if attempt == 19:
+                        raise
+                    time.sleep(0.05)
+
+    def _read(self, path: Path) -> str | None:
+        # Same lock as writing: the web app polls a job while the pipeline updates it.
+        with self.lock:
+            return path.read_text("utf-8") if path.is_file() else None
 
     def put_job(self, job: Job) -> None:
         self._write(self._file("jobs", job.job_id), job.model_dump_json())
 
     def get_job(self, job_id: str) -> Job | None:
-        path = self._file("jobs", job_id)
-        return Job.model_validate_json(path.read_text("utf-8")) if path.is_file() else None
+        text = self._read(self._file("jobs", job_id))
+        return Job.model_validate_json(text) if text is not None else None
 
     def put_recipe(self, recipe: Recipe) -> None:
         self._write(self._file("recipes", recipe.id), recipe.model_dump_json())
 
     def get_recipe(self, recipe_id: str) -> Recipe | None:
-        path = self._file("recipes", recipe_id)
-        return Recipe.model_validate_json(path.read_text("utf-8")) if path.is_file() else None
+        text = self._read(self._file("recipes", recipe_id))
+        return Recipe.model_validate_json(text) if text is not None else None
 
     def list_recipes(self) -> list[Recipe]:
         files = sorted((self.root / "recipes").glob("*.json"), key=lambda p: p.stat().st_mtime)
-        return [Recipe.model_validate_json(p.read_text("utf-8")) for p in reversed(files)]
+        texts = [self._read(p) for p in reversed(files)]
+        return [Recipe.model_validate_json(t) for t in texts if t is not None]
 
     def delete(self, job_id: str, recipe_id: str | None) -> None:
         self._file("jobs", job_id).unlink(missing_ok=True)

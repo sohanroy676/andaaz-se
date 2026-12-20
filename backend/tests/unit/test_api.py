@@ -105,6 +105,10 @@ def test_full_flow(client: TestClient, demo_files: tuple[Path, Path]) -> None:
     clip = client.get(path_of(recipe["steps"][0]["clip"]))
     assert clip.status_code == 200 and clip.headers["content-type"] == "video/mp4"
 
+    said = client.get(f"/api/recipes/{job_id}/transcript").json()
+    assert len(said) > 5 and said[0]["start"] < said[-1]["start"]
+    assert all(" ".join(w["text"] for w in p["words"]) == p["text"] for p in said)
+
     q = recipe["questions"][0]
     answered = client.post(
         f"/api/recipes/{job_id}/answers",
@@ -132,6 +136,7 @@ def test_full_flow(client: TestClient, demo_files: tuple[Path, Path]) -> None:
     assert deleted["files_removed"] > 5
     assert not workdir.exists(), "no copy of the video may stay on disk"
     assert client.get(f"/api/recipes/{job_id}").status_code == 404
+    assert client.get(f"/api/recipes/{job_id}/transcript").status_code == 404
 
 
 def test_demo_endpoint(client: TestClient) -> None:

@@ -37,6 +37,7 @@ from andaaz.schemas import (
     StepVision,
     Timeline,
     Transcript,
+    Word,
 )
 from andaaz.settings import Settings
 from andaaz.storage import Storage
@@ -235,6 +236,10 @@ class Pipeline:
 
     def labeled_for(self, job_id: str) -> list[LabeledUtterance]:
         return self._load(job_id, Stage.UTTERANCES, list[LabeledUtterance]) or []
+
+    def words_for(self, job_id: str) -> list[Word]:
+        tx: Transcript | None = self._load(job_id, Stage.TRANSCRIBE, Transcript)
+        return tx.words if tx else []
 
 
 def dump(value: BaseModel | list[Any]) -> str:

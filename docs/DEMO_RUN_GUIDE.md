@@ -105,7 +105,7 @@ The rules: the video must **show** where AWS fits (naming it in the writeup is n
 | --- | --- | --- |
 | 0:00-0:20 | The cook saying "thoda sa..." and "jab tak..." | Home cooks measure by feel. A first-timer can't tell how much, or until when. |
 | 0:20-0:40 | Home page, upload, progress stages | Upload a video. Speech is transcribed on this computer. |
-| 0:40-1:20 | Recipe card: a range with its badge, tap the time link, a Start and Done pair, play the clip | Every vague word gets an honest range and the moment that proves it. |
+| 0:40-1:20 | Press play on the recipe page: words light up and the current step follows. Then a range with its badge, tap its time link, a Start and Done pair | The recipe follows the video. Every vague word gets an honest range and the moment that proves it. |
 | 1:20-1:40 | Ask Dadi: answer one question, the ingredient updates | When unsure, it asks. |
 | 1:40-2:30 | Terminal `Strands` lines, then `models.py` and `agent.py` | Strands Agents, AWS's open-source framework, labels the sentences, looks at each step's frames, and runs the recipe agent with three tools. |
 | 2:30-3:00 | Cook mode, Hindi toggle | Family recipes, saved for the next cook. |
